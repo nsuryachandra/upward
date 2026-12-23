@@ -79,7 +79,7 @@ export function TopScrollProgress() {
   return (
     <motion.div
       style={{ scaleX, transformOrigin: '0% 50%' }}
-      className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#C24924] via-[#E26D47] to-[#F59E0B] z-50 pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#1D4ED8] via-[#3B82F6] to-[#0EA5E9] z-50 pointer-events-none"
     />
   );
 }

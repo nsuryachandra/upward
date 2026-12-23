@@ -113,8 +113,8 @@ export function ProgressBar({ value = 0, height = 'h-2', showLabel = false }) {
           transition={{ duration: 0.65, ease: ARCHITECTURAL_EASE }}
           className={`h-full rounded-full ${
             complete
-              ? 'bg-gradient-to-r from-[#15803D] to-[#22C55E]'
-              : 'bg-gradient-to-r from-[#B84421] to-[#E26D47] ui-progress-sheen'
+              ? 'bg-gradient-to-r from-[#059669] to-[#10B981]'
+              : 'bg-gradient-to-r from-[#1D4ED8] via-[#2563EB] to-[#38BDF8] ui-progress-sheen'
           }`}
         />
       </div>
@@ -133,7 +133,7 @@ export function CircularProgress({ value = 0, size = 54, strokeWidth = 4.5 }) {
   const r = (size - strokeWidth) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ - (safeVal / 100) * circ;
-  const strokeColor = safeVal >= 100 ? '#15803D' : '#B84421';
+  const strokeColor = safeVal >= 100 ? '#059669' : '#2563EB';
 
   return (
     <div className="relative inline-flex items-center justify-center shrink-0" style={{ width: size, height: size }}>

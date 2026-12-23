@@ -163,10 +163,10 @@ export default function ProgressAnalyticsPage() {
                 day.totalActions === 0
                   ? 'bg-white border border-black/5'
                   : day.totalActions === 1
-                    ? 'bg-[#FAD3C4]'
+                    ? 'bg-[#DBEAFE]'
                     : day.totalActions === 2
-                      ? 'bg-[#E57D58]'
-                      : 'bg-[#C24924]';
+                      ? 'bg-[#60A5FA]'
+                      : 'bg-[#1D4ED8]';
               return (
                 <div
                   key={day.dateStr}
@@ -210,7 +210,7 @@ export default function ProgressAnalyticsPage() {
                     unit="%"
                   />
                   <Tooltip content={<ChartTooltip />} />
-                  <Bar dataKey="progressPercent" name="Progress" fill="#C24924" radius={[6, 6, 0, 0]} maxBarSize={24} />
+                  <Bar dataKey="progressPercent" name="Progress" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -250,9 +250,9 @@ export default function ProgressAnalyticsPage() {
                     type="monotone"
                     dataKey="percentage"
                     name="Score"
-                    stroke="#C24924"
+                    stroke="#2563EB"
                     strokeWidth={2.2}
-                    dot={{ r: 3, fill: '#C24924' }}
+                    dot={{ r: 3.5, fill: '#2563EB' }}
                   />
                 </LineChart>
               </ResponsiveContainer>

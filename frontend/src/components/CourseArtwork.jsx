@@ -1,39 +1,63 @@
 const THEMES = {
   teal: {
-    grad: 'linear-gradient(135deg, #FFF5F1 0%, #FCE7DF 100%)',
-    primary: '#B5401C',
-    secondary: '#DE6E48',
-    accent: '#F5CDC0',
+    grad: 'linear-gradient(135deg, #0F172A 0%, #1E3A8A 55%, #2563EB 100%)',
+    primary: '#FFFFFF',
+    secondary: '#93C5FD',
+    accent: '#38BDF8',
+    cardFill: 'rgba(255, 255, 255, 0.14)',
+    cardStroke: 'rgba(255, 255, 255, 0.25)',
+    chipBg: '#FFFFFF',
+    chipText: '#1E3A8A',
   },
   emerald: {
-    grad: 'linear-gradient(135deg, #F1FBF5 0%, #DCF4E6 100%)',
-    primary: '#15803D',
-    secondary: '#22C55E',
-    accent: '#BCE8CD',
+    grad: 'linear-gradient(135deg, #064E3B 0%, #047857 55%, #10B981 100%)',
+    primary: '#FFFFFF',
+    secondary: '#A7F3D0',
+    accent: '#34D399',
+    cardFill: 'rgba(255, 255, 255, 0.14)',
+    cardStroke: 'rgba(255, 255, 255, 0.24)',
+    chipBg: '#FFFFFF',
+    chipText: '#065F46',
   },
   cobalt: {
-    grad: 'linear-gradient(135deg, #F2F6FF 0%, #E1EBFE 100%)',
-    primary: '#1D4ED8',
-    secondary: '#3B82F6',
-    accent: '#C7DAFC',
+    grad: 'linear-gradient(135deg, #172554 0%, #1D4ED8 60%, #3B82F6 100%)',
+    primary: '#FFFFFF',
+    secondary: '#BFDBFE',
+    accent: '#60A5FA',
+    cardFill: 'rgba(255, 255, 255, 0.15)',
+    cardStroke: 'rgba(255, 255, 255, 0.26)',
+    chipBg: '#FFFFFF',
+    chipText: '#1D4ED8',
   },
   amber: {
-    grad: 'linear-gradient(135deg, #FFF9ED 0%, #FDECCB 100%)',
-    primary: '#B45309',
-    secondary: '#F59E0B',
-    accent: '#FAD89D',
+    grad: 'linear-gradient(135deg, #451A03 0%, #92400E 55%, #D97706 100%)',
+    primary: '#FFFFFF',
+    secondary: '#FDE68A',
+    accent: '#FBBF24',
+    cardFill: 'rgba(255, 255, 255, 0.14)',
+    cardStroke: 'rgba(255, 255, 255, 0.24)',
+    chipBg: '#FFFFFF',
+    chipText: '#92400E',
   },
   terracotta: {
-    grad: 'linear-gradient(135deg, #FFF3EE 0%, #FBDED4 100%)',
-    primary: '#9A3412',
-    secondary: '#EA580C',
-    accent: '#F5C4B3',
+    grad: 'linear-gradient(135deg, #312E81 0%, #4338CA 58%, #6366F1 100%)',
+    primary: '#FFFFFF',
+    secondary: '#C7D2FE',
+    accent: '#818CF8',
+    cardFill: 'rgba(255, 255, 255, 0.14)',
+    cardStroke: 'rgba(255, 255, 255, 0.25)',
+    chipBg: '#FFFFFF',
+    chipText: '#3730A3',
   },
   slate: {
-    grad: 'linear-gradient(135deg, #F5F7FA 0%, #E8EDF4 100%)',
-    primary: '#1E293B',
-    secondary: '#475569',
-    accent: '#CBD5E1',
+    grad: 'linear-gradient(135deg, #0B0F19 0%, #1E293B 60%, #334155 100%)',
+    primary: '#FFFFFF',
+    secondary: '#CBD5E1',
+    accent: '#60A5FA',
+    cardFill: 'rgba(255, 255, 255, 0.12)',
+    cardStroke: 'rgba(255, 255, 255, 0.22)',
+    chipBg: '#FFFFFF',
+    chipText: '#0F172A',
   },
 };
 
@@ -81,8 +105,8 @@ export default function CourseArtwork({
           <path
             d="M 24 0 L 0 0 0 24"
             fill="none"
-            stroke={palette.primary}
-            strokeOpacity="0.055"
+            stroke="#FFFFFF"
+            strokeOpacity="0.075"
             strokeWidth="1"
           />
         </pattern>
@@ -91,23 +115,24 @@ export default function CourseArtwork({
         <circle
           cx="326"
           cy="48"
-          r="66"
+          r="68"
           fill={palette.accent}
-          fillOpacity="0.65"
-          className="transition-transform duration-700 ease-out group-hover:scale-105"
+          fillOpacity="0.24"
+          className="transition-transform duration-700 ease-out group-hover:scale-110"
           style={{ transformOrigin: '326px 48px' }}
         />
         <circle
           cx="326"
           cy="48"
-          r="40"
-          stroke={palette.primary}
-          strokeOpacity="0.20"
+          r="42"
+          stroke={palette.secondary}
+          strokeOpacity="0.45"
           strokeWidth="1.5"
           strokeDasharray="4 4"
           className="transition-transform duration-700 ease-out group-hover:rotate-45"
           style={{ transformOrigin: '326px 48px' }}
         />
+
         <g className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5">
           <rect
             x="246"
@@ -115,14 +140,12 @@ export default function CourseArtwork({
             width="118"
             height="82"
             rx="14"
-            fill="#FFFFFF"
-            fillOpacity="0.88"
-            stroke={palette.primary}
-            strokeOpacity="0.14"
+            fill={palette.cardFill}
+            stroke={palette.cardStroke}
           />
-          <rect x="264" y="108" width="54" height="8" rx="4" fill={palette.primary} fillOpacity="0.82" />
-          <rect x="264" y="124" width="82" height="6" rx="3" fill={palette.secondary} fillOpacity="0.35" />
-          <rect x="264" y="138" width="62" height="6" rx="3" fill={palette.secondary} fillOpacity="0.25" />
+          <rect x="264" y="108" width="54" height="8" rx="4" fill={palette.primary} fillOpacity="0.9" />
+          <rect x="264" y="124" width="82" height="6" rx="3" fill={palette.secondary} fillOpacity="0.65" />
+          <rect x="264" y="138" width="62" height="6" rx="3" fill={palette.secondary} fillOpacity="0.4" />
         </g>
 
         <rect
@@ -132,6 +155,7 @@ export default function CourseArtwork({
           height="44"
           rx="6"
           fill={palette.accent}
+          fillOpacity="0.65"
           className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1"
         />
         <rect
@@ -141,7 +165,7 @@ export default function CourseArtwork({
           height="66"
           rx="6"
           fill={palette.secondary}
-          fillOpacity="0.55"
+          fillOpacity="0.72"
           className="transition-transform duration-500 delay-75 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1.5"
         />
         <rect
@@ -151,18 +175,19 @@ export default function CourseArtwork({
           height="90"
           rx="6"
           fill={palette.primary}
+          fillOpacity="0.95"
           className="transition-transform duration-500 delay-100 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2"
         />
       </svg>
 
-      {/* Subtle bottom silky edge fade into card body */}
-      <div className="absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-white/35 to-transparent pointer-events-none" />
+      {/* Crisp bottom sheen */}
+      <div className="absolute inset-x-0 bottom-0 h-5 bg-gradient-to-t from-black/15 to-transparent pointer-events-none" />
 
       {category && (
         <div className="absolute top-3 left-3">
           <span
-            className="inline-flex items-center px-2.5 py-1 rounded-[9px] text-[10.5px] font-bold tracking-wide bg-white/95 backdrop-blur-sm border border-black/5 shadow-xs"
-            style={{ color: palette.primary }}
+            className="inline-flex items-center px-2.5 py-1 rounded-[9px] text-[10.5px] font-bold tracking-wide backdrop-blur-sm border border-black/5 shadow-xs"
+            style={{ backgroundColor: palette.chipBg, color: palette.chipText }}
           >
             {category}
           </span>

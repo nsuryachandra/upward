@@ -18,7 +18,7 @@ import {
   ErrorBanner,
   SkeletonBlock,
 } from '../../components/Primitives';
-import { AnimatedNumber } from '../../components/MotionPrimitives';
+import { AnimatedNumber, ScrollReveal } from '../../components/MotionPrimitives';
 
 export default function InstructorDashboard() {
   const [data, setData] = useState(null);
@@ -121,7 +121,8 @@ export default function InstructorDashboard() {
       </div>
 
       {/* Course Performance Table */}
-      <section className="ui-card p-6 space-y-4">
+      <ScrollReveal>
+        <section className="ui-card p-6 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <p className="ui-kicker">Curriculum Portfolio</p>
@@ -180,10 +181,12 @@ export default function InstructorDashboard() {
             </table>
           </div>
         )}
-      </section>
+        </section>
+      </ScrollReveal>
 
       {/* Recent Submissions & Discussions */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <ScrollReveal delay={0.05}>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <section className="ui-card p-6 space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-display text-base font-bold">Recent Practice Submissions</h3>
@@ -235,7 +238,8 @@ export default function InstructorDashboard() {
             </div>
           )}
         </section>
-      </div>
+        </div>
+      </ScrollReveal>
     </div>
   );
 }

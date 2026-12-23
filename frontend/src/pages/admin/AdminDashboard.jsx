@@ -12,7 +12,7 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 import { api } from '../../lib/api';
 import { PageHeader, ClayIconWell, ErrorBanner, SkeletonBlock } from '../../components/Primitives';
-import { AnimatedNumber } from '../../components/MotionPrimitives';
+import { AnimatedNumber, ScrollReveal, TactileWrapper } from '../../components/MotionPrimitives';
 
 function AdminTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
@@ -124,7 +124,8 @@ export default function AdminDashboard() {
       </div>
 
       {/* Category Distribution & Activity Logs */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <ScrollReveal>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-6 ui-card p-6">
           <p className="ui-kicker">Catalog Distribution</p>
           <h2 className="font-display text-base font-bold text-[var(--ui-ink)] mt-0.5 mb-4">
@@ -153,7 +154,7 @@ export default function AdminDashboard() {
                     tick={{ fontSize: 10.5, fill: '#8C95A2', fontFamily: 'IBM Plex Mono' }}
                   />
                   <Tooltip content={<AdminTooltip />} />
-                  <Bar dataKey="count" fill="#C24924" radius={[6, 6, 0, 0]} maxBarSize={24} />
+                  <Bar dataKey="count" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={24} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -192,28 +193,37 @@ export default function AdminDashboard() {
             </div>
           )}
         </div>
-      </div>
+        </div>
+      </ScrollReveal>
 
       {/* Quick Governance Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Link to="/admin/moderation" className="ui-card p-5 hover:border-[var(--ui-line-strong)] transition-all">
-          <p className="ui-kicker">Safety</p>
-          <p className="font-display text-base font-bold mt-1">Moderation Queue ({stats.reportedContent})</p>
-          <p className="text-xs text-[var(--ui-muted)] mt-1">Review reported discussions and course reviews.</p>
-        </Link>
-        <Link to="/admin/categories" className="ui-card p-5 hover:border-[var(--ui-line-strong)] transition-all">
-          <p className="ui-kicker">Taxonomy</p>
-          <p className="font-display text-base font-bold mt-1">Course Categories</p>
-          <p className="text-xs text-[var(--ui-muted)] mt-1">Add, rename, or deactivate catalog categories.</p>
-        </Link>
-        <Link to="/admin/courses" className="ui-card p-5 hover:border-[var(--ui-line-strong)] transition-all">
-          <p className="ui-kicker">Catalog Review</p>
-          <p className="font-display text-base font-bold mt-1">All Platform Courses</p>
-          <p className="text-xs text-[var(--ui-muted)] mt-1">
-            {stats.totalEnrollments} total enrollments across {stats.publishedCourses} live courses.
-          </p>
-        </Link>
-      </div>
+      <ScrollReveal delay={0.05}>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <TactileWrapper>
+            <Link to="/admin/moderation" className="block ui-card ui-card-interactive p-5 h-full">
+              <p className="ui-kicker text-[var(--ui-accent)]">Safety</p>
+              <p className="font-display text-base font-bold mt-1">Moderation Queue ({stats.reportedContent})</p>
+              <p className="text-xs text-[var(--ui-muted)] mt-1">Review reported discussions and course reviews.</p>
+            </Link>
+          </TactileWrapper>
+          <TactileWrapper>
+            <Link to="/admin/categories" className="block ui-card ui-card-interactive p-5 h-full">
+              <p className="ui-kicker text-[var(--ui-accent)]">Taxonomy</p>
+              <p className="font-display text-base font-bold mt-1">Course Categories</p>
+              <p className="text-xs text-[var(--ui-muted)] mt-1">Add, rename, or deactivate catalog categories.</p>
+            </Link>
+          </TactileWrapper>
+          <TactileWrapper>
+            <Link to="/admin/courses" className="block ui-card ui-card-interactive p-5 h-full">
+              <p className="ui-kicker text-[var(--ui-accent)]">Catalog Review</p>
+              <p className="font-display text-base font-bold mt-1">All Platform Courses</p>
+              <p className="text-xs text-[var(--ui-muted)] mt-1">
+                {stats.totalEnrollments} total enrollments across {stats.publishedCourses} live courses.
+              </p>
+            </Link>
+          </TactileWrapper>
+        </div>
+      </ScrollReveal>
     </div>
   );
 }

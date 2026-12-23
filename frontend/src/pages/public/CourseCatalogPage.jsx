@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { Search, Clock, Layers, Star, Bookmark, RotateCcw, BookOpen } from 'lucide-react';
 import { api } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
@@ -12,14 +12,15 @@ export default function CourseCatalogPage({ insideWorkspace = false }) {
   const { user } = useAuth();
   const { toast } = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [courses, setCourses] = useState([]);
   const [categories, setCategories] = useState([]);
   const [savedIds, setSavedIds] = useState(new Set());
   const [enrolledIds, setEnrolledIds] = useState(new Set());
 
-  const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
+  const [search, setSearch] = useState(() => searchParams.get('search') || '');
+  const [category, setCategory] = useState(() => searchParams.get('category') || 'All');
   const [difficulty, setDifficulty] = useState('All');
   const [sort, setSort] = useState('newest');
   const [loading, setLoading] = useState(true);

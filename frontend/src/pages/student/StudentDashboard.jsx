@@ -20,6 +20,7 @@ import CourseArtwork from '../../components/CourseArtwork';
 import BadgeArtwork from '../../components/BadgeArtwork';
 import {
   PageHeader,
+  ClayIconWell,
   ProgressBar,
   CircularProgress,
   EmptyState,
@@ -130,7 +131,7 @@ export default function StudentDashboard() {
 
       {/* Hairline-Divided Command Strip (Replaces generic 4-card KPI grid) */}
       <div className="ui-card grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[var(--ui-line)]">
-        <div className="p-4 sm:p-5 flex items-center justify-between">
+        <div className="p-4 sm:p-5 flex items-center justify-between transition-colors hover:bg-[var(--ui-surface-subtle)]/60 rounded-tl-[20px] lg:rounded-l-[20px]">
           <div>
             <p className="ui-kicker">Current Streak</p>
             <p className="font-mono-num text-2xl font-bold text-[var(--ui-ink)] mt-1">
@@ -143,11 +144,11 @@ export default function StudentDashboard() {
             transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
             className="inline-flex"
           >
-            <Flame className="w-5 h-5 text-[var(--ui-spark)]" />
+            <ClayIconWell icon={Flame} tone="warn" />
           </motion.div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-4 sm:p-5 transition-colors hover:bg-[var(--ui-surface-subtle)]/60">
           <div className="flex items-center justify-between mb-1.5">
             <p className="ui-kicker">Daily Goal</p>
             <span className="font-mono-num text-xs font-bold text-[var(--ui-accent-deep)]">
@@ -161,17 +162,20 @@ export default function StudentDashboard() {
           </p>
         </div>
 
-        <div className="p-4 sm:p-5">
-          <p className="ui-kicker">Enrolled Courses</p>
-          <p className="font-mono-num text-2xl font-bold text-[var(--ui-ink)] mt-1">
-            <AnimatedNumber value={quickCounts.enrolledCount} />
-            <span className="text-xs font-medium text-[var(--ui-ok)] ml-2">
-              {quickCounts.completedCoursesCount} done
-            </span>
-          </p>
+        <div className="p-4 sm:p-5 flex items-center justify-between transition-colors hover:bg-[var(--ui-surface-subtle)]/60">
+          <div>
+            <p className="ui-kicker">Enrolled Courses</p>
+            <p className="font-mono-num text-2xl font-bold text-[var(--ui-ink)] mt-1">
+              <AnimatedNumber value={quickCounts.enrolledCount} />
+              <span className="text-xs font-medium text-[var(--ui-ok)] ml-2">
+                {quickCounts.completedCoursesCount} done
+              </span>
+            </p>
+          </div>
+          <ClayIconWell icon={BookOpen} tone="accent" />
         </div>
 
-        <div className="p-4 sm:p-5 flex items-center justify-between">
+        <div className="p-4 sm:p-5 flex items-center justify-between transition-colors hover:bg-[var(--ui-surface-subtle)]/60 rounded-br-[20px] lg:rounded-r-[20px]">
           <div>
             <p className="ui-kicker">Best Streak</p>
             <p className="font-mono-num text-2xl font-bold text-[var(--ui-ink)] mt-1">
@@ -300,8 +304,8 @@ export default function StudentDashboard() {
                     tickLine={false}
                     tick={{ fontSize: 10.5, fill: '#8A96A8', fontFamily: 'JetBrains Mono' }}
                   />
-                  <Tooltip content={<WeeklyTooltip />} cursor={{ fill: 'rgba(194,73,36,0.06)' }} />
-                  <Bar dataKey="totalActions" fill="#C24924" radius={[6, 6, 0, 0]} maxBarSize={22} />
+                  <Tooltip content={<WeeklyTooltip />} cursor={{ fill: 'rgba(37,99,235,0.07)' }} />
+                  <Bar dataKey="totalActions" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={22} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

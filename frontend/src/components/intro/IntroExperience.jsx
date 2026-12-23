@@ -336,7 +336,7 @@ export default function IntroExperience({ onComplete }) {
               width="30"
               height="30"
               rx="9"
-              fill="#18181B"
+              fill="#0B0F19"
             />
             <rect
               x="1.5"
@@ -344,13 +344,13 @@ export default function IntroExperience({ onComplete }) {
               width="29"
               height="29"
               rx="8.5"
-              stroke="rgba(255,255,255,0.16)"
+              stroke="rgba(255,255,255,0.18)"
               strokeWidth="1"
             />
             <path
               className="upward-logo-stroke"
               d="M8.5 22.5V16.5C8.5 15.3954 9.39543 14.5 10.5 14.5H13.5"
-              stroke="#F08A65"
+              stroke="#60A5FA"
               strokeWidth="2.1"
               strokeLinecap="round"
             />
@@ -432,7 +432,7 @@ export default function IntroExperience({ onComplete }) {
               className="group upward-intro-cta px-7 py-3.5 text-sm font-semibold inline-flex items-center gap-3 cursor-pointer"
             >
               <span>Experience Upward</span>
-              <ArrowRight className="w-4 h-4 text-[#F08A65] transition-transform duration-200 group-hover:translate-x-1" />
+              <ArrowRight className="w-4 h-4 text-[#60A5FA] transition-transform duration-200 group-hover:translate-x-1" />
             </button>
           </div>
         </div>

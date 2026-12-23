@@ -121,7 +121,7 @@ export default function CertificatesPage() {
                   <TactileWrapper>
                     <div className="ui-card ui-card-interactive p-6 space-y-5">
                   {/* Certificate Preview Sheet */}
-                  <div className="rounded-[16px] border-2 border-[#0F5C6E]/25 bg-[#FAF9F6] p-5 space-y-4">
+                  <div className="rounded-[16px] border-2 border-[#1D4ED8]/20 bg-gradient-to-br from-[#F8FAFF] to-[#EFF4FF] p-5 space-y-4">
                     <div className="flex items-center justify-between">
                       <BrandLogo size="sm" />
                       <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[var(--ui-ok)]">

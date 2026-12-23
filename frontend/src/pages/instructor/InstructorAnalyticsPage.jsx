@@ -75,8 +75,8 @@ export default function InstructorAnalyticsPage() {
                     tick={{ fontSize: 10.5, fill: '#8C95A2', fontFamily: 'IBM Plex Mono' }}
                   />
                   <Tooltip content={<AnalyticsTooltip />} />
-                  <Bar dataKey="enrollments" name="Enrollments" fill="#C24924" radius={[6, 6, 0, 0]} maxBarSize={22} />
-                  <Bar dataKey="completions" name="Completions" fill="#15803D" radius={[6, 6, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="enrollments" name="Enrollments" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={22} />
+                  <Bar dataKey="completions" name="Completions" fill="#059669" radius={[6, 6, 0, 0]} maxBarSize={22} />
                 </BarChart>
               </ResponsiveContainer>
             </div>

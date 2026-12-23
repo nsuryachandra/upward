@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import BrandLogo from '../../components/BrandLogo';
+import AuthStudioShell from '../../components/AuthStudioShell';
 
 export default function RegisterPage() {
   const { register } = useAuth();
@@ -62,24 +62,27 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-10">
-      <div className="mb-7">
-        <Link to="/">
-          <BrandLogo size="lg" />
-        </Link>
-      </div>
-
-      <div className="ui-card max-w-md w-full p-7 sm:p-8">
+    <AuthStudioShell
+      kicker="Student Registration"
+      headline="Begin a structured path toward real mastery."
+      subtitle="Join published courses for free, build practical projects in Practice Lab, and earn verifiable PDF certificates."
+      highlights={[
+        'Free enrollment across all published courses',
+        'Personal study notes, bookmarks, and weekly study planner',
+        'Track streaks, analytics, and unlock 16 custom badges',
+      ]}
+    >
+      <div className="ui-card p-7 sm:p-9">
         <p className="ui-kicker text-[var(--ui-accent)]">Learner Registration</p>
-        <h1 className="font-display text-2xl font-bold text-[var(--ui-ink)] mt-1">
+        <h1 className="font-display text-2xl sm:text-[28px] font-bold text-[var(--ui-ink)] mt-1.5 leading-tight">
           Create your Student account
         </h1>
-        <p className="text-xs text-[var(--ui-muted)] mt-1">
-          Enroll in published courses, practice skills, and earn completion certificates.
+        <p className="text-xs text-[var(--ui-muted)] mt-1.5">
+          Start learning with sequential modules, practice labs, and quizzes.
         </p>
 
         {serverError && (
-          <div className="mt-4 p-3 rounded-[12px] bg-[var(--ui-danger-soft)] text-[var(--ui-danger)] text-xs font-medium flex items-start gap-2">
+          <div className="mt-5 p-3 rounded-[12px] bg-[var(--ui-danger-soft)] text-[var(--ui-danger)] text-xs font-medium flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{serverError}</span>
           </div>
@@ -167,20 +170,22 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="ui-btn-primary w-full py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 mt-2"
+            className="group ui-btn-primary w-full py-3 text-sm font-semibold inline-flex items-center justify-center gap-2 mt-2 cursor-pointer"
           >
-            {submitting ? 'Creating Account...' : 'Create Student Account'}
-            {!submitting && <ArrowRight className="w-4 h-4" />}
+            <span>{submitting ? 'Creating Account...' : 'Create Student Account'}</span>
+            {!submitting && (
+              <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+            )}
           </button>
         </form>
 
-        <p className="text-xs text-[var(--ui-muted)] text-center mt-6">
-          Already have an account?{' '}
+        <div className="mt-6 pt-5 border-t border-[var(--ui-line)] flex items-center justify-between text-xs">
+          <span className="text-[var(--ui-muted)]">Already have an account?</span>
           <Link to="/login" className="font-semibold text-[var(--ui-accent)] hover:underline">
-            Sign in here
+            Sign in here →
           </Link>
-        </p>
+        </div>
       </div>
-    </div>
+    </AuthStudioShell>
   );
 }

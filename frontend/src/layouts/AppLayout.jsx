@@ -305,8 +305,12 @@ export default function AppLayout() {
                             <motion.span
                               layoutId={isMobile ? 'sidebar-pill-mobile' : 'sidebar-pill-desktop'}
                               transition={TACTILE_SPRING}
-                              className="absolute inset-0 bg-[var(--ui-accent-soft)] rounded-[11px]"
-                            />
+                              className="absolute inset-0 bg-[var(--ui-accent-soft)] rounded-[11px] flex items-center"
+                            >
+                              {!isCollapsed && (
+                                <span className="w-[3px] h-4 rounded-r-full bg-[var(--ui-accent)]" />
+                              )}
+                            </motion.span>
                           )}
                           <Icon
                             className="w-4 h-4 shrink-0 relative z-10 transition-transform duration-200 group-hover/nav:scale-110"
@@ -591,7 +595,7 @@ export default function AppLayout() {
                   className="w-8 h-8 rounded-[10px] object-cover border border-[var(--ui-line)]"
                 />
               ) : (
-                <div className="w-8 h-8 rounded-[10px] bg-[var(--ui-accent)] text-white text-xs font-bold flex items-center justify-center">
+                <div className="w-8 h-8 rounded-[10px] bg-gradient-to-br from-[#2563EB] to-[#0B0F19] text-white text-xs font-bold flex items-center justify-center shadow-xs">
                   {user?.name?.charAt(0).toUpperCase() || 'U'}
                 </div>
               )}

@@ -12,19 +12,19 @@ export default function BrandLogo({ showTagline = true, collapsed = false, size 
         aria-hidden="true"
         className="shrink-0"
       >
-        <rect x="1" y="1" width="30" height="30" rx="9" fill="#18181B" />
+        <rect x="1" y="1" width="30" height="30" rx="9" fill="#0B0F19" />
         <rect
           x="1.5"
           y="1.5"
           width="29"
           height="29"
           rx="8.5"
-          stroke="rgba(255,255,255,0.16)"
+          stroke="rgba(255,255,255,0.18)"
           strokeWidth="1"
         />
         <path
           d="M8.5 22.5V16.5C8.5 15.3954 9.39543 14.5 10.5 14.5H13.5"
-          stroke="#F08A65"
+          stroke="#60A5FA"
           strokeWidth="2.1"
           strokeLinecap="round"
         />

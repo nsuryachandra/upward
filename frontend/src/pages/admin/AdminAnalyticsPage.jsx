@@ -44,7 +44,7 @@ export default function AdminAnalyticsPage() {
                 <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#616B78' }} />
                 <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#8C95A2' }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#C24924" radius={[6, 6, 0, 0]} maxBarSize={32} />
+                <Bar dataKey="count" fill="#2563EB" radius={[6, 6, 0, 0]} maxBarSize={32} />
               </BarChart>
             </ResponsiveContainer>
           </div>
@@ -65,7 +65,7 @@ export default function AdminAnalyticsPage() {
                 />
                 <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: '#8C95A2' }} />
                 <Tooltip />
-                <Bar dataKey="count" fill="#15803D" radius={[6, 6, 0, 0]} maxBarSize={24} />
+                <Bar dataKey="count" fill="#059669" radius={[6, 6, 0, 0]} maxBarSize={24} />
               </BarChart>
             </ResponsiveContainer>
           </div>

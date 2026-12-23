@@ -3,7 +3,7 @@ import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { Eye, EyeOff, AlertCircle, ArrowRight } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
-import BrandLogo from '../../components/BrandLogo';
+import AuthStudioShell from '../../components/AuthStudioShell';
 
 const ROLE_REDIRECT = {
   student: '/student',
@@ -51,20 +51,22 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col justify-center items-center px-4 py-10">
-      <div className="mb-7">
-        <Link to="/">
-          <BrandLogo size="lg" />
-        </Link>
-      </div>
-
-      <div className="ui-card max-w-md w-full p-7 sm:p-8">
-        <p className="ui-kicker text-[var(--ui-accent)]">Account Access</p>
-        <h1 className="font-display text-2xl font-bold text-[var(--ui-ink)] mt-1">
+    <AuthStudioShell
+      kicker="Account Access"
+      headline="Pick up right where your focus left off."
+      subtitle="Sign in to access your enrolled courses, Practice Lab evaluations, timed knowledge checks, and verified credentials."
+      highlights={[
+        'Role-verified sessions for Students, Instructors, and Admins',
+        'Real-time progress syncing across lessons and practice tasks',
+        'Verifiable PDF completion certificates and 16 skill badges',
+      ]}
+    >
+      <div>
+        <h2 className="auth-stagger-item font-display text-2xl font-bold text-[var(--ui-ink)] leading-tight">
           Sign in to Upward
-        </h1>
-        <p className="text-xs text-[var(--ui-muted)] mt-1">
-          Enter your credentials to open your learning or teaching workspace.
+        </h2>
+        <p className="auth-stagger-item text-xs text-[var(--ui-muted)] mt-1">
+          Enter your credentials to open your workspace.
         </p>
 
         {authRequiredNotice && (
@@ -82,7 +84,7 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
-          <div>
+          <div className="auth-stagger-item">
             <label htmlFor="login-email" className="block text-xs font-semibold text-[var(--ui-ink)] mb-1.5">
               Email Address
             </label>
@@ -98,7 +100,7 @@ export default function LoginPage() {
             />
           </div>
 
-          <div>
+          <div className="auth-stagger-item">
             <label htmlFor="login-password" className="block text-xs font-semibold text-[var(--ui-ink)] mb-1.5">
               Password
             </label>
@@ -124,23 +126,27 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="ui-btn-primary w-full py-2.5 text-sm font-semibold inline-flex items-center justify-center gap-2 mt-2"
-          >
-            {submitting ? 'Signing in...' : 'Sign In'}
-            {!submitting && <ArrowRight className="w-4 h-4" />}
-          </button>
+          <div className="auth-stagger-item pt-1">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="group ui-btn-primary w-full py-3 text-sm font-semibold inline-flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <span>{submitting ? 'Signing in...' : 'Sign In'}</span>
+              {!submitting && (
+                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+              )}
+            </button>
+          </div>
         </form>
 
-        <p className="text-xs text-[var(--ui-muted)] text-center mt-6">
+        <p className="auth-stagger-item text-xs text-[var(--ui-muted)] text-center mt-6">
           New to Upward?{' '}
           <Link to="/register" className="font-semibold text-[var(--ui-accent)] hover:underline">
             Create a Student account
           </Link>
         </p>
       </div>
-    </div>
+    </AuthStudioShell>
   );
 }

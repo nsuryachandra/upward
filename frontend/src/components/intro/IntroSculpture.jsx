@@ -124,18 +124,18 @@ const IntroSculpture = forwardRef(function IntroSculpture({ reducedMotion = fals
     keyLight.shadow.bias = -0.0005;
     scene.add(keyLight);
 
-    const copperRim = new THREE.DirectionalLight('#f08a65', 1.85);
+    const copperRim = new THREE.DirectionalLight('#60a5fa', 1.95);
     copperRim.position.set(-4.5, 3.2, -3.5);
     scene.add(copperRim);
 
-    const fillLight = new THREE.DirectionalLight('#e8eefc', 1.05);
+    const fillLight = new THREE.DirectionalLight('#eff6ff', 1.1);
     fillLight.position.set(-3.2, 2.0, 4.2);
     scene.add(fillLight);
 
     // Soft shadow-catching studio floor directly beneath plinth
     const floor = new THREE.Mesh(
       track(new THREE.PlaneGeometry(24, 24)),
-      track(new THREE.ShadowMaterial({ opacity: 0.13 }))
+      track(new THREE.ShadowMaterial({ opacity: 0.14 }))
     );
     floor.rotation.x = -Math.PI / 2;
     floor.position.y = -1.25;
@@ -147,42 +147,42 @@ const IntroSculpture = forwardRef(function IntroSculpture({ reducedMotion = fals
     sculptureGroup.rotation.y = -0.34;
     scene.add(sculptureGroup);
 
-    // Architectural Materials
+    // Architectural Materials (Royal Cobalt + Satin Porcelain + Obsidian Titanium)
     const copperMat = track(
       new THREE.MeshStandardMaterial({
-        color: '#c44b25',
-        metalness: 0.65,
-        roughness: 0.24,
+        color: '#1d4ed8',
+        metalness: 0.72,
+        roughness: 0.22,
       })
     );
     const copperBrightMat = track(
       new THREE.MeshStandardMaterial({
-        color: '#e67d57',
-        metalness: 0.72,
-        roughness: 0.2,
+        color: '#60a5fa',
+        metalness: 0.78,
+        roughness: 0.16,
       })
     );
     const ceramicMat = track(
       new THREE.MeshStandardMaterial({
-        color: '#f8f9fc',
-        metalness: 0.06,
-        roughness: 0.32,
+        color: '#ffffff',
+        metalness: 0.05,
+        roughness: 0.28,
       })
     );
     const obsidianMat = track(
       new THREE.MeshStandardMaterial({
-        color: '#19191f',
-        metalness: 0.52,
-        roughness: 0.28,
+        color: '#0b0f19',
+        metalness: 0.62,
+        roughness: 0.24,
       })
     );
     const ringDarkMat = track(
       new THREE.MeshStandardMaterial({
-        color: '#18181b',
-        metalness: 0.45,
-        roughness: 0.35,
+        color: '#0f172a',
+        metalness: 0.5,
+        roughness: 0.32,
         transparent: true,
-        opacity: 0.5,
+        opacity: 0.52,
       })
     );
 
