@@ -1,0 +1,329 @@
+{
+  "info": {
+    "name": "Upward — Learning Management System API v1",
+    "description": "Organized Postman collection for testing Upward's Express + MongoDB REST API (/api/v1). Authentication uses HTTP-only cookies (upward_token) stored automatically by Postman's Cookie Jar after calling Login or Register.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "courseId", "value": "replace_with_course_object_id" },
+    { "key": "moduleId", "value": "replace_with_module_object_id" },
+    { "key": "lessonId", "value": "replace_with_lesson_object_id" },
+    { "key": "activityId", "value": "replace_with_activity_object_id" },
+    { "key": "submissionId", "value": "replace_with_submission_object_id" },
+    { "key": "quizId", "value": "replace_with_quiz_object_id" },
+    { "key": "attemptId", "value": "replace_with_attempt_object_id" },
+    { "key": "discussionId", "value": "replace_with_discussion_object_id" },
+    { "key": "replyId", "value": "replace_with_reply_object_id" },
+    { "key": "announcementId", "value": "replace_with_announcement_object_id" },
+    { "key": "certificateId", "value": "UPW-2026-REPLACE" },
+    { "key": "fileId", "value": "replace_with_file_object_id" },
+    { "key": "categoryId", "value": "replace_with_category_object_id" },
+    { "key": "userId", "value": "replace_with_user_object_id" }
+  ],
+  "item": [
+    {
+      "name": "01. Authentication",
+      "item": [
+        { "name": "Health Check", "request": { "method": "GET", "url": "{{baseUrl}}/health" } },
+        {
+          "name": "Register Student [Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test Learner\",\n  \"email\": \"new.learner@example.com\",\n  \"password\": \"Password123!\",\n  \"confirmPassword\": \"Password123!\"\n}" },
+            "url": "{{baseUrl}}/auth/register"
+          }
+        },
+        {
+          "name": "Login (Sets HttpOnly Cookie)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"your_account_email@example.com\",\n  \"password\": \"your_password\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Login Invalid Credentials (Expected 401)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"wrong@example.com\",\n  \"password\": \"WrongPass123!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        { "name": "Current Session (/auth/me)", "request": { "method": "GET", "url": "{{baseUrl}}/auth/me" } },
+        { "name": "Logout", "request": { "method": "POST", "url": "{{baseUrl}}/auth/logout" } }
+      ]
+    },
+    {
+      "name": "02. Users & Search",
+      "item": [
+        {
+          "name": "Update Profile [Write]",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"headline\": \"CS Student | Backend Focus\",\n  \"dailyGoal\": 3\n}" },
+            "url": "{{baseUrl}}/users/profile"
+          }
+        },
+        {
+          "name": "Change Password [Write]",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"currentPassword\": \"CurrentPass123!\",\n  \"newPassword\": \"UpdatedPass123!\",\n  \"confirmNewPassword\": \"UpdatedPass123!\"\n}" },
+            "url": "{{baseUrl}}/users/password"
+          }
+        },
+        { "name": "Role-Scoped Search", "request": { "method": "GET", "url": "{{baseUrl}}/users/search?q=Node" } }
+      ]
+    },
+    {
+      "name": "03. Courses & Reviews",
+      "item": [
+        { "name": "List Active Categories", "request": { "method": "GET", "url": "{{baseUrl}}/courses/categories" } },
+        { "name": "Browse Published Courses", "request": { "method": "GET", "url": "{{baseUrl}}/courses?sort=popular&limit=12" } },
+        { "name": "Get Course Details", "request": { "method": "GET", "url": "{{baseUrl}}/courses/{{courseId}}" } },
+        { "name": "Instructor My Courses [Instructor]", "request": { "method": "GET", "url": "{{baseUrl}}/courses/instructor/mine" } },
+        {
+          "name": "Create Draft Course [Instructor / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"REST APIs with Express & MongoDB\",\n  \"subtitle\": \"Practical backend systems\",\n  \"description\": \"Hands-on course covering routing, middleware, authentication, and Mongoose.\",\n  \"category\": \"Backend Engineering\",\n  \"difficulty\": \"Beginner\"\n}" },
+            "url": "{{baseUrl}}/courses"
+          }
+        },
+        {
+          "name": "Add Module [Instructor / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Module 1: Express Routing\",\n  \"description\": \"Core middleware and REST design\"\n}" },
+            "url": "{{baseUrl}}/courses/{{courseId}}/modules"
+          }
+        },
+        {
+          "name": "Publish Course [Instructor / Write]",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"published\"\n}" },
+            "url": "{{baseUrl}}/courses/{{courseId}}/status"
+          }
+        },
+        {
+          "name": "Submit Course Review [Student / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"rating\": 5,\n  \"comment\": \"Clear explanations and practical backend labs.\"\n}" },
+            "url": "{{baseUrl}}/reviews"
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Learning & Enrollments",
+      "item": [
+        {
+          "name": "Enroll in Course [Student / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}" },
+            "url": "{{baseUrl}}/enrollments"
+          }
+        },
+        { "name": "My Learning Library [Student]", "request": { "method": "GET", "url": "{{baseUrl}}/enrollments/my" } },
+        { "name": "Course Enrolled Learners [Instructor]", "request": { "method": "GET", "url": "{{baseUrl}}/enrollments/course/{{courseId}}/learners" } },
+        {
+          "name": "Create Lesson [Instructor / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"moduleId\": \"{{moduleId}}\",\n  \"title\": \"Middleware Pipeline Overview\",\n  \"contentType\": \"text\",\n  \"textContent\": \"Express executes middleware functions sequentially via next().\",\n  \"durationMinutes\": 12\n}" },
+            "url": "{{baseUrl}}/lessons"
+          }
+        },
+        { "name": "Open Lesson (Sequential Lock Checked)", "request": { "method": "GET", "url": "{{baseUrl}}/lessons/{{lessonId}}" } },
+        { "name": "Complete Lesson [Student / Write]", "request": { "method": "POST", "url": "{{baseUrl}}/lessons/{{lessonId}}/complete" } }
+      ]
+    },
+    {
+      "name": "05. Personal Toolkit",
+      "item": [
+        { "name": "List My Notes", "request": { "method": "GET", "url": "{{baseUrl}}/notes" } },
+        {
+          "name": "Create Note [Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"lessonId\": \"{{lessonId}}\",\n  \"title\": \"Middleware Key Takeaways\",\n  \"content\": \"Always call next(err) inside async catch blocks.\"\n}" },
+            "url": "{{baseUrl}}/notes"
+          }
+        },
+        { "name": "List Saved Items", "request": { "method": "GET", "url": "{{baseUrl}}/saved" } },
+        { "name": "Toggle Saved Course [Write]", "request": { "method": "POST", "url": "{{baseUrl}}/saved/courses/{{courseId}}" } },
+        {
+          "name": "Bookmark Lesson [Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"itemType\": \"lesson\",\n  \"courseId\": \"{{courseId}}\",\n  \"lessonId\": \"{{lessonId}}\",\n  \"title\": \"Middleware Pipeline Overview\"\n}" },
+            "url": "{{baseUrl}}/saved/bookmarks"
+          }
+        },
+        { "name": "Study Planner & Course Dates", "request": { "method": "GET", "url": "{{baseUrl}}/planner" } },
+        {
+          "name": "Create Study Task [Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Review Quiz Explanations\",\n  \"courseId\": \"{{courseId}}\",\n  \"dueDate\": \"2026-12-20\"\n}" },
+            "url": "{{baseUrl}}/planner"
+          }
+        }
+      ]
+    },
+    {
+      "name": "06. Practice Lab & Submissions",
+      "item": [
+        { "name": "List Practice Activities", "request": { "method": "GET", "url": "{{baseUrl}}/practice" } },
+        { "name": "Get Practice Activity Detail", "request": { "method": "GET", "url": "{{baseUrl}}/practice/{{activityId}}" } },
+        {
+          "name": "Submit Practice Answer [Student / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"activityId\": \"{{activityId}}\",\n  \"codeAnswer\": \"app.use((err, req, res, next) => res.status(500).json({ message: err.message }));\",\n  \"remarks\": \"Implemented centralized error middleware\"\n}" },
+            "url": "{{baseUrl}}/submissions"
+          }
+        },
+        { "name": "Instructor Submission Queue [Instructor]", "request": { "method": "GET", "url": "{{baseUrl}}/submissions/instructor" } },
+        {
+          "name": "Evaluate Practice Submission [Instructor / Write]",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"status\": \"completed\",\n  \"score\": 95,\n  \"feedback\": \"Clean middleware error handling!\"\n}" },
+            "url": "{{baseUrl}}/submissions/{{submissionId}}/evaluate"
+          }
+        }
+      ]
+    },
+    {
+      "name": "07. Quizzes & Attempts",
+      "item": [
+        { "name": "List Assessments", "request": { "method": "GET", "url": "{{baseUrl}}/quizzes" } },
+        { "name": "Get Quiz Info (No Answers Leaked)", "request": { "method": "GET", "url": "{{baseUrl}}/quizzes/{{quizId}}" } },
+        {
+          "name": "Start Timed Attempt [Student / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"quizId\": \"{{quizId}}\"\n}" },
+            "url": "{{baseUrl}}/attempts/start"
+          }
+        },
+        {
+          "name": "Submit Answers (Backend Graded) [Student / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"answers\": []\n}" },
+            "url": "{{baseUrl}}/attempts/{{attemptId}}/submit"
+          }
+        },
+        { "name": "Review Graded Attempt Result [Student]", "request": { "method": "GET", "url": "{{baseUrl}}/attempts/{{attemptId}}/result" } }
+      ]
+    },
+    {
+      "name": "08. Progress, Streaks & Achievements",
+      "item": [
+        { "name": "Student Dashboard [Student]", "request": { "method": "GET", "url": "{{baseUrl}}/progress/student-dashboard" } },
+        { "name": "Student Learning Analytics [Student]", "request": { "method": "GET", "url": "{{baseUrl}}/progress/analytics" } },
+        { "name": "Instructor Dashboard [Instructor]", "request": { "method": "GET", "url": "{{baseUrl}}/progress/instructor-dashboard" } },
+        { "name": "Streaks & 84-Day Calendar [Student]", "request": { "method": "GET", "url": "{{baseUrl}}/activity/streaks" } },
+        { "name": "All 16 Achievements Progress [Student]", "request": { "method": "GET", "url": "{{baseUrl}}/achievements" } }
+      ]
+    },
+    {
+      "name": "09. Discussions & Communication",
+      "item": [
+        { "name": "List Course Discussions", "request": { "method": "GET", "url": "{{baseUrl}}/discussions" } },
+        {
+          "name": "Create Discussion Thread [Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"courseId\": \"{{courseId}}\",\n  \"title\": \"Question about unique compound indexes\",\n  \"content\": \"How does MongoDB enforce { student: 1, course: 1 } uniqueness?\"\n}" },
+            "url": "{{baseUrl}}/discussions"
+          }
+        },
+        { "name": "Accept Answer [Write]", "request": { "method": "PATCH", "url": "{{baseUrl}}/discussions/{{discussionId}}/accept/{{replyId}}" } },
+        { "name": "List Notifications", "request": { "method": "GET", "url": "{{baseUrl}}/notifications" } },
+        { "name": "Mark All Notifications Read [Write]", "request": { "method": "PATCH", "url": "{{baseUrl}}/notifications/read-all" } },
+        { "name": "List Announcements", "request": { "method": "GET", "url": "{{baseUrl}}/announcements" } },
+        {
+          "name": "Edit Announcement [Instructor/Admin / Write]",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"title\": \"Updated Course Schedule\",\n  \"content\": \"Lab review hours moved to Friday.\",\n  \"priority\": \"important\"\n}" },
+            "url": "{{baseUrl}}/announcements/{{announcementId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Certificates & Files",
+      "item": [
+        { "name": "My Certificates & Eligible Courses [Student]", "request": { "method": "GET", "url": "{{baseUrl}}/certificates" } },
+        {
+          "name": "Generate Certificate [Student / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"courseId\": \"{{courseId}}\"\n}" },
+            "url": "{{baseUrl}}/certificates/generate"
+          }
+        },
+        { "name": "Download Certificate PDF", "request": { "method": "GET", "url": "{{baseUrl}}/certificates/{{certificateId}}/download" } },
+        { "name": "Verify Public Certificate", "request": { "method": "GET", "url": "{{baseUrl}}/certificates/verify/{{certificateId}}" } },
+        { "name": "Stream Lesson Media / Image", "request": { "method": "GET", "url": "{{baseUrl}}/files/{{fileId}}/stream" } },
+        { "name": "Download Protected File Attachment", "request": { "method": "GET", "url": "{{baseUrl}}/files/{{fileId}}/download" } }
+      ]
+    },
+    {
+      "name": "11. Platform Administration",
+      "item": [
+        { "name": "Admin Dashboard Metrics [Admin]", "request": { "method": "GET", "url": "{{baseUrl}}/admin/dashboard" } },
+        { "name": "Admin Forbidden for Student (Expected 403)", "request": { "method": "GET", "url": "{{baseUrl}}/admin/users" } },
+        {
+          "name": "Admin Create Instructor [Admin / Write]",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Dr. New Instructor\",\n  \"email\": \"new.faculty@example.com\",\n  \"password\": \"SecurePass123!\",\n  \"role\": \"instructor\",\n  \"headline\": \"Systems Faculty\"\n}" },
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "Admin Rename Category (Cascades Courses) [Admin / Write]",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Backend Systems\"\n}" },
+            "url": "{{baseUrl}}/admin/categories/{{categoryId}}"
+          }
+        },
+        { "name": "Admin Moderation Queue [Admin]", "request": { "method": "GET", "url": "{{baseUrl}}/admin/moderation" } },
+        { "name": "Admin Activity Logs [Admin]", "request": { "method": "GET", "url": "{{baseUrl}}/admin/activity-logs" } }
+      ]
+    }
+  ]
+}
