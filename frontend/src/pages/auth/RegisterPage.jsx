@@ -17,9 +17,36 @@ export default function RegisterPage() {
     confirmPassword: '',
   });
   const [showPassword, setShowPassword] = useState(false);
+  const [focusedField, setFocusedField] = useState(null);
   const [errors, setErrors] = useState({});
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [registerSuccess, setRegisterSuccess] = useState(false);
+
+  const companionMood = registerSuccess
+    ? 'success'
+    : serverError || Object.keys(errors).length > 0
+      ? 'error'
+      : focusedField === 'password'
+        ? showPassword
+          ? 'peek'
+          : 'password'
+        : focusedField === 'text'
+          ? 'email'
+          : 'idle';
+
+  const companionCaption =
+    companionMood === 'password'
+      ? 'Keeping your password private'
+      : companionMood === 'peek'
+        ? 'Peeking while password is visible'
+        : companionMood === 'email'
+          ? 'Setting up your profile'
+          : companionMood === 'error'
+            ? 'Please check the highlighted fields'
+            : companionMood === 'success'
+              ? 'Account created — welcome!'
+              : 'Create your free learner account';
 
   const validate = () => {
     const next = {};
@@ -52,6 +79,7 @@ export default function RegisterPage() {
         form.password,
         form.confirmPassword
       );
+      setRegisterSuccess(true);
       toast.success(`Welcome to Upward, ${user.name}!`);
       navigate('/student', { replace: true });
     } catch (err) {
@@ -63,32 +91,26 @@ export default function RegisterPage() {
 
   return (
     <AuthStudioShell
-      kicker="Student Registration"
-      headline="Begin a structured path toward real mastery."
-      subtitle="Join published courses for free, build practical projects in Practice Lab, and earn verifiable PDF certificates."
-      highlights={[
-        'Free enrollment across all published courses',
-        'Personal study notes, bookmarks, and weekly study planner',
-        'Track streaks, analytics, and unlock 16 custom badges',
-      ]}
+      companionMood={companionMood}
+      typingProgress={form.name.length + form.email.length}
+      companionCaption={companionCaption}
     >
-      <div className="ui-card p-7 sm:p-9">
-        <p className="ui-kicker text-[var(--ui-accent)]">Learner Registration</p>
-        <h1 className="font-display text-2xl sm:text-[28px] font-bold text-[var(--ui-ink)] mt-1.5 leading-tight">
+      <div>
+        <h1 className="font-display text-2xl font-bold text-[var(--ui-ink)] leading-tight">
           Create your Student account
         </h1>
-        <p className="text-xs text-[var(--ui-muted)] mt-1.5">
+        <p className="text-xs text-[var(--ui-muted)] mt-1">
           Start learning with sequential modules, practice labs, and quizzes.
         </p>
 
         {serverError && (
-          <div className="mt-5 p-3 rounded-[12px] bg-[var(--ui-danger-soft)] text-[var(--ui-danger)] text-xs font-medium flex items-start gap-2">
+          <div className="mt-4 p-3 rounded-[12px] bg-[var(--ui-danger-soft)] text-[var(--ui-danger)] text-xs font-medium flex items-start gap-2">
             <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{serverError}</span>
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+        <form onSubmit={handleSubmit} className="mt-5 space-y-3.5" noValidate>
           <div>
             <label htmlFor="reg-name" className="block text-xs font-semibold text-[var(--ui-ink)] mb-1.5">
               Full Name
@@ -97,7 +119,12 @@ export default function RegisterPage() {
               id="reg-name"
               type="text"
               value={form.name}
-              onChange={(e) => setForm({ ...form, name: e.target.value })}
+              onFocus={() => setFocusedField('text')}
+              onBlur={() => setFocusedField((prev) => (prev === 'text' ? null : prev))}
+              onChange={(e) => {
+                setForm({ ...form, name: e.target.value });
+                if (errors.name) setErrors({ ...errors, name: '' });
+              }}
               placeholder="Ananya Sharma"
               className="ui-input"
               required
@@ -113,7 +140,12 @@ export default function RegisterPage() {
               id="reg-email"
               type="email"
               value={form.email}
-              onChange={(e) => setForm({ ...form, email: e.target.value })}
+              onFocus={() => setFocusedField('text')}
+              onBlur={() => setFocusedField((prev) => (prev === 'text' ? null : prev))}
+              onChange={(e) => {
+                setForm({ ...form, email: e.target.value });
+                if (errors.email) setErrors({ ...errors, email: '' });
+              }}
               placeholder="you@example.com"
               className="ui-input"
               required
@@ -130,13 +162,19 @@ export default function RegisterPage() {
                 id="reg-password"
                 type={showPassword ? 'text' : 'password'}
                 value={form.password}
-                onChange={(e) => setForm({ ...form, password: e.target.value })}
+                onFocus={() => setFocusedField('password')}
+                onBlur={() => setFocusedField((prev) => (prev === 'password' ? null : prev))}
+                onChange={(e) => {
+                  setForm({ ...form, password: e.target.value });
+                  if (errors.password) setErrors({ ...errors, password: '' });
+                }}
                 placeholder="At least 8 characters"
                 className="ui-input pr-10"
                 required
               />
               <button
                 type="button"
+                onMouseDown={(e) => e.preventDefault()}
                 onClick={() => setShowPassword(!showPassword)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
                 className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ui-muted)] hover:text-[var(--ui-ink)]"
@@ -157,7 +195,12 @@ export default function RegisterPage() {
               id="reg-confirm"
               type={showPassword ? 'text' : 'password'}
               value={form.confirmPassword}
-              onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+              onFocus={() => setFocusedField('password')}
+              onBlur={() => setFocusedField((prev) => (prev === 'password' ? null : prev))}
+              onChange={(e) => {
+                setForm({ ...form, confirmPassword: e.target.value });
+                if (errors.confirmPassword) setErrors({ ...errors, confirmPassword: '' });
+              }}
               placeholder="Repeat your password"
               className="ui-input"
               required
@@ -179,12 +222,12 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-[var(--ui-line)] flex items-center justify-between text-xs">
-          <span className="text-[var(--ui-muted)]">Already have an account?</span>
+        <p className="text-xs text-[var(--ui-muted)] text-center mt-5">
+          Already have an account?{' '}
           <Link to="/login" className="font-semibold text-[var(--ui-accent)] hover:underline">
-            Sign in here →
+            Sign in here
           </Link>
-        </div>
+        </p>
       </div>
     </AuthStudioShell>
   );
