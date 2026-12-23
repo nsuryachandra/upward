@@ -1,4 +1,9 @@
-export default function BrandLogo({ showTagline = true, collapsed = false, size = 'md' }) {
+export default function BrandLogo({
+  showTagline = true,
+  collapsed = false,
+  size = 'md',
+  wordmarkClassName = 'font-display',
+}) {
   const iconSize = size === 'sm' ? 28 : size === 'lg' ? 38 : 32;
 
   return (
@@ -45,7 +50,7 @@ export default function BrandLogo({ showTagline = true, collapsed = false, size 
       {!collapsed && (
         <div className="leading-none">
           <span
-            className={`font-display font-bold tracking-tight text-[var(--ui-ink)] block ${
+            className={`${wordmarkClassName} font-bold tracking-[-0.025em] text-[var(--ui-ink)] block ${
               size === 'lg' ? 'text-xl' : size === 'sm' ? 'text-[15px]' : 'text-[17px]'
             }`}
           >

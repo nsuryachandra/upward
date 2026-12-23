@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import PublicLayout from './layouts/PublicLayout';
 import AppLayout from './layouts/AppLayout';
 import ProtectedRoute from './components/ProtectedRoute';
+import AuthStudioShell from './components/AuthStudioShell';
 
 // Public & Auth
 import HomeWithIntro from './pages/public/HomeWithIntro';
@@ -65,8 +66,10 @@ export default function App() {
         <Route path="/verify/:certificateId" element={<VerifyCertificatePage />} />
       </Route>
 
-      <Route path="/login" element={<LoginPage />} />
-      <Route path="/register" element={<RegisterPage />} />
+      <Route element={<AuthStudioShell />}>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+      </Route>
 
       {/* Student Routes */}
       <Route

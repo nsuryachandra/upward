@@ -1,7 +1,7 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { ArrowRight, Menu, X } from 'lucide-react';
 import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useScroll, useMotionValueEvent } from 'framer-motion';
 import BrandLogo from '../components/BrandLogo';
 import { useAuth } from '../context/AuthContext';
 import { ARCHITECTURAL_EASE, TACTILE_SPRING, TopScrollProgress } from '../components/MotionPrimitives';
@@ -9,7 +9,14 @@ import { ARCHITECTURAL_EASE, TACTILE_SPRING, TopScrollProgress } from '../compon
 export default function PublicLayout() {
   const { user } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const location = useLocation();
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, 'change', (latest) => {
+    const next = latest > 18;
+    if (next !== scrolled) setScrolled(next);
+  });
 
   const dashboardHref =
     user?.role === 'admin'
@@ -21,8 +28,18 @@ export default function PublicLayout() {
   return (
     <div className="min-h-screen flex flex-col">
       <TopScrollProgress />
-      <header className="sticky top-0 z-40 px-4 sm:px-6 pt-3">
-        <div className="max-w-[1360px] mx-auto ui-glass rounded-[18px] h-[60px] px-4 sm:px-6 flex items-center justify-between gap-4">
+      <header
+        className={`sticky top-0 z-40 px-4 sm:px-6 transition-[padding] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          scrolled ? 'pt-2' : 'pt-3.5'
+        }`}
+      >
+        <div
+          className={`max-w-[1360px] mx-auto rounded-[18px] px-4 sm:px-6 flex items-center justify-between gap-4 backdrop-blur-xl bg-white/75 transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            scrolled
+              ? 'h-[54px] border border-[var(--ui-line-strong)] shadow-[0_12px_30px_-16px_rgba(15,23,42,0.16)]'
+              : 'h-[60px] border border-white/80 shadow-[0_8px_24px_-16px_rgba(15,23,42,0.08)]'
+          }`}
+        >
           <Link to="/" className="shrink-0">
             <BrandLogo size="sm" />
           </Link>
@@ -37,8 +54,7 @@ export default function PublicLayout() {
                 to={item.to}
                 end={item.end}
                 className={({ isActive }) =>
-                  `relative px-3.5 py-1.5 rounded-[9px] text-xs font-semibold transition-colors ${
-                    isActive ? 'text-[var(--ui-ink)]' : 'text-[var(--ui-muted)] hover:text-[var(--ui-ink)]'
+                  `relative px-3.5 py-1.5 rounded-[9px] text-xs font-semibold transition-colors ${isActive ? 'text-[var(--ui-ink)]' : 'text-[var(--ui-muted)] hover:text-[var(--ui-ink)]'
                   }`
                 }
               >
@@ -160,32 +176,25 @@ export default function PublicLayout() {
         </motion.div>
       </main>
 
-      <footer className="border-t border-[var(--ui-line)] mt-16 bg-white/60">
-        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-          <div>
-            <BrandLogo size="sm" />
-            <p className="text-xs text-[var(--ui-muted)] mt-2.5 max-w-md">
-              Structured courses, sequential mastery, hands-on practice labs, and verifiable completion certificates.
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-6 text-xs font-semibold text-[var(--ui-muted)]">
-            {location.pathname === '/' && (
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('upward:replay-intro'))}
-                className="hover:text-[var(--ui-ink)] transition-colors cursor-pointer"
-              >
-                Replay Intro
-              </button>
-            )}
+      <footer
+        className={`border-t border-[var(--ui-line)] bg-white/80 backdrop-blur-md ${
+          location.pathname === '/' ? '' : 'mt-16'
+        }`}
+      >
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 py-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <BrandLogo size="sm" />
+          <div className="flex flex-wrap items-center gap-6 text-xs text-[var(--ui-muted)]">
             <Link to="/courses" className="hover:text-[var(--ui-ink)]">
-              Published Courses
+              Course Library
+            </Link>
+            <Link to="/verify" className="hover:text-[var(--ui-ink)]">
+              Verify Certificate
             </Link>
             <Link to="/login" className="hover:text-[var(--ui-ink)]">
               Sign In
             </Link>
             <Link to="/register" className="hover:text-[var(--ui-ink)]">
-              Create Student Account
+              Register
             </Link>
           </div>
         </div>

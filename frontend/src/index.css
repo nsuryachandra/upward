@@ -355,6 +355,27 @@
   }
 }
 
+.upward-marquee-track {
+  display: flex;
+  width: max-content;
+  animation: upward-marquee 44s linear infinite;
+  will-change: transform;
+}
+
+.upward-marquee-viewport:hover .upward-marquee-track,
+.upward-marquee-viewport:focus-within .upward-marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes upward-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
