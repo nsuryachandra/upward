@@ -1,263 +1,569 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  motion,
-  useMotionValueEvent,
-  useScroll,
-  useTransform,
-} from 'framer-motion';
-import { ArrowDown, ArrowRight } from 'lucide-react';
+import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { ArrowRight, Sparkles } from 'lucide-react';
 
-const ACTIVE_VIDEO_END_SECONDS = 5.0;
-const SCRUB_SCROLL_END = 0.72;
+const TITLE_LETTERS = 'Upward'.split('');
+const AUTO_EXIT_DELAY_MS = 3800;
+
+const SPARKLE_PALETTE = [
+  '29, 78, 216',   // Royal cobalt (#1d4ed8)
+  '37, 99, 235',   // Bright cobalt (#2563eb)
+  '14, 165, 233',  // Sky spark (#0ea5e9)
+  '96, 165, 250',  // Soft sky (#60a5fa)
+  '15, 23, 42',    // Crisp obsidian tint (#0f172a)
+];
+
+function drawFourPointStar(ctx, x, y, outerR, innerR, rotation) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
+  ctx.beginPath();
+  for (let i = 0; i < 8; i++) {
+    const angle = (i * Math.PI) / 4;
+    const radius = i % 2 === 0 ? outerR : innerR;
+    const px = Math.cos(angle) * radius;
+    const py = Math.sin(angle) * radius;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
 
 /**
- * Keynote-grade scroll-scrubbed introduction powered by /bdfintro.mp4 (0.0s -> 5.0s).
- * Maps 0% -> 72% sticky scroll to active animation frames via RAF lerp interpolation,
- * reveals frame-synced editorial typography, and transitions seamlessly into LandingPage.
+ * Interactive light-theme brand introduction for Upward.
+ * Renders a 60fps cursor-sparkle & ascending-mote canvas, 3D tilt emblem draw,
+ * masked typographic title reveal, and smooth upward glide into LandingPage.
+ * Replays cleanly on every browser refresh.
  */
-export default function IntroExperience({ trackRef, onComplete }) {
-  const videoRef = useRef(null);
-  const targetTimeRef = useRef(0);
-  const currentTimeRef = useRef(0);
-  const rafRef = useRef(null);
-  const [manualExiting, setManualExiting] = useState(false);
+export default function IntroExperience({ onComplete }) {
+  const canvasRef = useRef(null);
+  const [exiting, setExiting] = useState(false);
 
-  // Sticky sequence progress across 0 -> 160vh (offset: start start -> end end)
-  const { scrollYProgress: progress } = useScroll({
-    target: trackRef,
-    offset: ['start start', 'end end'],
-  });
+  // Subtle pointer-reactive 3D tilt for the centerpiece lockup
+  const tiltXRaw = useMotionValue(0);
+  const tiltYRaw = useMotionValue(0);
+  const tiltX = useSpring(tiltXRaw, { stiffness: 160, damping: 22 });
+  const tiltY = useSpring(tiltYRaw, { stiffness: 160, damping: 22 });
 
-  // Scroll-out upward curtain glide across remaining 100vh (offset: end end -> end start)
-  const { scrollYProgress: exitProgress } = useScroll({
-    target: trackRef,
-    offset: ['end end', 'end start'],
-  });
-
-  // Update target video timestamp whenever scroll progress changes
-  useMotionValueEvent(progress, 'change', (latest) => {
-    const normalized = Math.min(1, Math.max(0, latest / SCRUB_SCROLL_END));
-    targetTimeRef.current = normalized * ACTIVE_VIDEO_END_SECONDS;
-  });
-
-  // Auto-complete cleanly once the intro slides completely out of view
-  useMotionValueEvent(exitProgress, 'change', (v) => {
-    if (v >= 0.995 && !manualExiting) {
-      onComplete?.(true);
-    }
-  });
-
-  // 60fps RAF lerp loop scrubbing video.currentTime smoothly
-  useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return undefined;
-
-    const handleLoaded = () => {
-      video.pause();
-      if (video.currentTime === 0) {
-        video.currentTime = 0.01;
-      }
-    };
-
-    video.addEventListener('loadedmetadata', handleLoaded);
-    if (video.readyState >= 1) handleLoaded();
-
-    const tick = () => {
-      const maxPlayable = Math.min(
-        ACTIVE_VIDEO_END_SECONDS,
-        Number.isFinite(video.duration) && video.duration > 0
-          ? video.duration
-          : ACTIVE_VIDEO_END_SECONDS
-      );
-
-      const clampedTarget = Math.min(maxPlayable, Math.max(0, targetTimeRef.current));
-      currentTimeRef.current += (clampedTarget - currentTimeRef.current) * 0.18;
-
-      if (
-        video.readyState >= 2 &&
-        !video.seeking &&
-        Math.abs(video.currentTime - currentTimeRef.current) > 0.012
-      ) {
-        video.currentTime = currentTimeRef.current;
-      }
-
-      rafRef.current = window.requestAnimationFrame(tick);
-    };
-
-    rafRef.current = window.requestAnimationFrame(tick);
-
-    return () => {
-      video.removeEventListener('loadedmetadata', handleLoaded);
-      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
-    };
+  const triggerExit = useCallback(() => {
+    setExiting((prev) => (prev ? prev : true));
   }, []);
 
-  const triggerManualExit = useCallback(() => {
-    if (manualExiting) return;
-    setManualExiting(true);
-  }, [manualExiting]);
-
+  // Automatically glide into the landing page after the intro sequence
   useEffect(() => {
-    const onKey = (e) => {
-      if (e.key === 'Escape') triggerManualExit();
+    const timer = window.setTimeout(triggerExit, AUTO_EXIT_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [triggerExit]);
+
+  // Keyboard & scroll gestures for instant progression
+  useEffect(() => {
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        triggerExit();
+      }
     };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [triggerManualExit]);
+    const onWheel = (e) => {
+      if (e.deltaY > 12) triggerExit();
+    };
+    let touchStartY = null;
+    const onTouchStart = (e) => {
+      touchStartY = e.touches?.[0]?.clientY ?? null;
+    };
+    const onTouchMove = (e) => {
+      if (touchStartY === null) return;
+      const currentY = e.touches?.[0]?.clientY ?? touchStartY;
+      if (touchStartY - currentY > 24) triggerExit();
+    };
 
-  // Subtle top progress & initial scroll pill
-  const progressBarScaleX = useTransform(progress, [0, 1], [0, 1]);
-  const scrollCueOpacity = useTransform(progress, [0, 0.05], [1, 0]);
-  const scrollCueY = useTransform(progress, [0, 0.05], [0, 8]);
+    window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('wheel', onWheel, { passive: true });
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchmove', onTouchMove, { passive: true });
 
-  // Beat 1 (0% -> 24% scroll | 0.0s -> 1.4s): Top-left desktop / top-center mobile
-  const beat1Opacity = useTransform(progress, [0, 0.03, 0.18, 0.24], [0, 1, 1, 0]);
-  const beat1Y = useTransform(progress, [0, 0.05, 0.18, 0.24], [14, 0, 0, -10]);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('wheel', onWheel);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchmove', onTouchMove);
+    };
+  }, [triggerExit]);
 
-  // Beat 2 (24% -> 48% scroll | 1.4s -> 3.0s): Top-left desktop / top-center mobile
-  const beat2Opacity = useTransform(progress, [0.24, 0.29, 0.42, 0.48], [0, 1, 1, 0]);
-  const beat2Y = useTransform(progress, [0.24, 0.29, 0.42, 0.48], [14, 0, 0, -10]);
+  // 60fps interactive cursor sparkle + ambient rising starlight canvas
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return undefined;
 
-  // Video lift during Final Lockup (72% -> 88%) so title fits cleanly underneath badge
-  const videoShiftY = useTransform(progress, [0.72, 0.88], [0, -44]);
+    let width = window.innerWidth;
+    let height = window.innerHeight;
+    let dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  // Stage 3: Final Brand Lockup (72% -> 100%)
-  const lockupOpacity = useTransform(progress, [0.73, 0.83, 1], [0, 1, 1]);
-  const lockupY = useTransform(progress, [0.73, 0.85], [20, 0]);
-  const hairlineScaleX = useTransform(progress, [0.79, 0.93], [0, 1]);
-  const enterOpacity = useTransform(progress, [0.85, 0.95], [0, 1]);
-  const enterY = useTransform(progress, [0.85, 0.95], [10, 0]);
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      canvas.style.width = `${width}px`;
+      canvas.style.height = `${height}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
 
-  // Upward exit glide past 100% into live LandingPage
-  const curtainY = useTransform(exitProgress, [0, 1], ['0vh', '-100vh']);
+    const particles = [];
+    const ripples = [];
+    const trail = [];
+
+    // Seed ambient upward-drifting motes
+    const ambientCount = Math.min(36, Math.max(18, Math.floor(width / 42)));
+    for (let i = 0; i < ambientCount; i++) {
+      particles.push({
+        ambient: true,
+        x: Math.random() * width,
+        y: Math.random() * height,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -(0.35 + Math.random() * 0.55),
+        size: 2.2 + Math.random() * 3.8,
+        rotation: Math.random() * Math.PI,
+        vRot: (Math.random() - 0.5) * 0.025,
+        life: Math.random(),
+        maxLife: 1,
+        alpha: 0.16 + Math.random() * 0.28,
+        color: SPARKLE_PALETTE[i % 4],
+        star: i % 2 === 0,
+      });
+    }
+
+    const spawnSparkles = (x, y, count, speedScale = 1) => {
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = (0.45 + Math.random() * 2.1) * speedScale;
+        particles.push({
+          ambient: false,
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 10,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.65,
+          size: 3 + Math.random() * 5.5,
+          rotation: Math.random() * Math.PI,
+          vRot: (Math.random() - 0.5) * 0.12,
+          life: 0,
+          maxLife: 36 + Math.random() * 28,
+          alpha: 0.72 + Math.random() * 0.28,
+          color: SPARKLE_PALETTE[Math.floor(Math.random() * SPARKLE_PALETTE.length)],
+          star: Math.random() > 0.25,
+        });
+      }
+      if (particles.length > 260) {
+        let removed = 0;
+        for (let i = particles.length - 1; i >= 0 && removed < 40; i--) {
+          if (!particles[i].ambient) {
+            particles.splice(i, 1);
+            removed++;
+          }
+        }
+      }
+    };
+
+    // Initial celebratory burst around the title center on load
+    spawnSparkles(width / 2, height / 2 - 20, 26, 1.35);
+
+    const pointer = { x: width / 2, y: height / 2, active: false };
+    let lastSpawnAt = 0;
+
+    const onPointerMove = (e) => {
+      const px = e.clientX;
+      const py = e.clientY;
+      pointer.x = px;
+      pointer.y = py;
+      pointer.active = true;
+
+      trail.push({ x: px, y: py, life: 0, maxLife: 18 });
+      if (trail.length > 22) trail.shift();
+
+      // Subtle 3D tilt mapped to viewport center
+      const nx = (px / Math.max(1, width) - 0.5) * 2;
+      const ny = (py / Math.max(1, height) - 0.5) * 2;
+      tiltYRaw.set(nx * 5);
+      tiltXRaw.set(-ny * 4);
+
+      const now = performance.now();
+      if (now - lastSpawnAt > 16) {
+        spawnSparkles(px, py, 2, 0.85);
+        lastSpawnAt = now;
+      }
+    };
+
+    const onPointerDown = (e) => {
+      const px = e.clientX;
+      const py = e.clientY;
+      spawnSparkles(px, py, 18, 1.5);
+      ripples.push({
+        x: px,
+        y: py,
+        radius: 6,
+        maxRadius: 96,
+        alpha: 0.42,
+      });
+    };
+
+    window.addEventListener('resize', resize);
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerdown', onPointerDown, { passive: true });
+
+    let rafId = null;
+    const render = () => {
+      ctx.clearRect(0, 0, width, height);
+
+      // Soft cursor halo on light canvas
+      if (pointer.active) {
+        const halo = ctx.createRadialGradient(
+          pointer.x,
+          pointer.y,
+          0,
+          pointer.x,
+          pointer.y,
+          170
+        );
+        halo.addColorStop(0, 'rgba(37, 99, 235, 0.10)');
+        halo.addColorStop(0.45, 'rgba(14, 165, 233, 0.05)');
+        halo.addColorStop(1, 'rgba(255, 255, 255, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(pointer.x, pointer.y, 170, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Silky fading cursor ribbon
+      for (let i = trail.length - 1; i >= 0; i--) {
+        trail[i].life += 1;
+        if (trail[i].life >= trail[i].maxLife) {
+          trail.splice(i, 1);
+        }
+      }
+      if (trail.length > 1) {
+        for (let i = 1; i < trail.length; i++) {
+          const prev = trail[i - 1];
+          const curr = trail[i];
+          const fade = Math.max(0, 1 - curr.life / curr.maxLife);
+          ctx.strokeStyle = `rgba(37, 99, 235, ${(fade * 0.28).toFixed(3)})`;
+          ctx.lineWidth = Math.max(0.6, fade * 3.2);
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(prev.x, prev.y);
+          ctx.lineTo(curr.x, curr.y);
+          ctx.stroke();
+        }
+      }
+
+      // Click ripple rings
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        r.radius += (r.maxRadius - r.radius) * 0.11 + 1.1;
+        r.alpha *= 0.92;
+        if (r.alpha < 0.015 || r.radius >= r.maxRadius) {
+          ripples.splice(i, 1);
+          continue;
+        }
+        ctx.strokeStyle = `rgba(29, 78, 216, ${r.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // Sparkles & ambient floating motes
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rotation += p.vRot;
+
+        if (p.ambient) {
+          if (p.y < -16) {
+            p.y = height + 16;
+            p.x = Math.random() * width;
+          }
+          if (p.x < -16) p.x = width + 16;
+          if (p.x > width + 16) p.x = -16;
+
+          const twinkle = 0.65 + 0.35 * Math.sin(performance.now() * 0.003 + i);
+          ctx.fillStyle = `rgba(${p.color}, ${(p.alpha * twinkle).toFixed(3)})`;
+          if (p.star) {
+            drawFourPointStar(ctx, p.x, p.y, p.size, p.size * 0.32, p.rotation);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else {
+          p.life += 1;
+          p.vx *= 0.97;
+          p.vy = p.vy * 0.97 - 0.015;
+          if (p.life >= p.maxLife) {
+            particles.splice(i, 1);
+            continue;
+          }
+          const progress = p.life / p.maxLife;
+          const opacity = Math.sin(Math.min(1, progress) * Math.PI) * p.alpha;
+          const currentSize = p.size * (1 - progress * 0.35);
+
+          ctx.fillStyle = `rgba(${p.color}, ${opacity.toFixed(3)})`;
+          if (p.star) {
+            drawFourPointStar(ctx, p.x, p.y, currentSize, currentSize * 0.3, p.rotation);
+          } else {
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, currentSize * 0.42, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+
+      rafId = window.requestAnimationFrame(render);
+    };
+
+    rafId = window.requestAnimationFrame(render);
+
+    return () => {
+      window.removeEventListener('resize', resize);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerdown', onPointerDown);
+      if (rafId) window.cancelAnimationFrame(rafId);
+    };
+  }, [tiltXRaw, tiltYRaw]);
 
   return (
     <motion.div
-      style={{ y: manualExiting ? undefined : curtainY }}
-      animate={manualExiting ? { y: '-100vh', opacity: 0 } : undefined}
-      transition={manualExiting ? { duration: 0.48, ease: [0.22, 1, 0.36, 1] } : undefined}
+      role="region"
+      aria-label="Upward introduction"
+      initial={{ y: '0%', opacity: 1 }}
+      animate={exiting ? { y: '-100%', opacity: 0.96 } : { y: '0%', opacity: 1 }}
+      transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
       onAnimationComplete={() => {
-        if (manualExiting) onComplete?.(true);
+        if (exiting) onComplete?.();
       }}
-      className="fixed inset-0 z-50 h-screen w-full overflow-hidden bg-[#ECEEEF] pointer-events-none select-none"
+      className="fixed inset-0 z-50 flex h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#f6f8fc] px-6 select-none"
+      style={{
+        backgroundImage:
+          'radial-gradient(ellipse 72% 56% at 50% 42%, rgba(255,255,255,0.98) 0%, rgba(246,248,252,0.88) 58%, rgba(232,238,247,0.94) 100%)',
+      }}
     >
-      {/* Razor-thin cobalt scroll progress bar */}
-      <motion.div
-        style={{ scaleX: progressBarScaleX, transformOrigin: '0% 50%' }}
-        className="absolute top-0 left-0 right-0 h-[2px] bg-[#1D4ED8] z-50"
+      {/* Interactive Cursor Sparkle & Starlight Canvas */}
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0"
       />
 
-      {/* Fixed Top-Right Skip Intro Button */}
-      <button
+      {/* Subtle architectural dot backdrop */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-40"
+        style={{
+          backgroundImage:
+            'radial-gradient(rgba(15, 23, 42, 0.11) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+          maskImage:
+            'radial-gradient(ellipse 64% 60% at 50% 50%, black 22%, transparent 80%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 64% 60% at 50% 50%, black 22%, transparent 80%)',
+        }}
+      />
+
+      {/* Orbiting fine architectural rings behind the centerpiece */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, scale: 0.78 }}
+        animate={{ opacity: 1, scale: 1, rotate: 360 }}
+        transition={{
+          opacity: { duration: 0.8, ease: 'easeOut' },
+          scale: { duration: 1.0, ease: [0.22, 1, 0.36, 1] },
+          rotate: { duration: 36, repeat: Infinity, ease: 'linear' },
+        }}
+        className="pointer-events-none absolute w-[360px] h-[360px] sm:w-[460px] sm:h-[460px] rounded-full border border-dashed border-[rgba(29,78,216,0.16)]"
+      />
+      <motion.div
+        aria-hidden="true"
+        initial={{ opacity: 0, scale: 0.86 }}
+        animate={{ opacity: 1, scale: 1, rotate: -360 }}
+        transition={{
+          opacity: { duration: 0.9, ease: 'easeOut' },
+          scale: { duration: 1.1, ease: [0.22, 1, 0.36, 1] },
+          rotate: { duration: 48, repeat: Infinity, ease: 'linear' },
+        }}
+        className="pointer-events-none absolute w-[480px] h-[480px] sm:w-[600px] sm:h-[600px] rounded-full border border-[rgba(15,23,42,0.06)]"
+      />
+
+      {/* Top animated progress hairline */}
+      <motion.div
+        aria-hidden="true"
+        initial={{ scaleX: 0 }}
+        animate={{ scaleX: 1 }}
+        transition={{ duration: AUTO_EXIT_DELAY_MS / 1000, ease: 'linear' }}
+        style={{ transformOrigin: '0% 50%' }}
+        className="absolute top-0 left-0 right-0 h-[2.5px] bg-gradient-to-r from-[#60a5fa] via-[#1d4ed8] to-[#0ea5e9] z-20"
+      />
+
+      {/* Top-right Skip button */}
+      <motion.button
         type="button"
-        onClick={triggerManualExit}
-        className="pointer-events-auto fixed top-5 right-5 sm:top-6 sm:right-8 z-50 group inline-flex items-center gap-1.5 rounded-full bg-white/88 backdrop-blur-md border border-[rgba(15,23,42,0.14)] px-4 py-2 text-xs font-semibold text-[#0F172A] shadow-xs hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-all cursor-pointer"
+        onClick={triggerExit}
+        initial={{ opacity: 0, y: -8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.35, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
+        className="group fixed top-5 right-5 sm:top-6 sm:right-8 z-20 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[rgba(15,23,42,0.12)] px-4 py-2 text-xs font-semibold text-[#0b0f19] shadow-xs hover:border-[#1d4ed8] hover:text-[#1d4ed8] transition-colors cursor-pointer"
       >
-        <span>Skip Intro</span>
+        <span>Skip</span>
         <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-[3px]" />
-      </button>
+      </motion.button>
 
-      {/* Scroll-Scrubbed Centered Studio Video Stage */}
+      {/* Centerpiece Pointer-Tilted Brand Lockup */}
       <motion.div
-        style={{ y: videoShiftY }}
-        className="absolute inset-0 flex items-center justify-center px-2 sm:px-6 pt-12 pb-20 md:pt-0 md:pb-0"
+        style={{
+          rotateX: tiltX,
+          rotateY: tiltY,
+          transformPerspective: 900,
+        }}
+        className="relative z-10 flex flex-col items-center text-center"
       >
-        <div className="relative w-full h-full max-w-[1160px] max-h-[82vh] flex items-center justify-center">
-          <video
-            ref={videoRef}
-            src="/bdfintro.mp4"
-            muted
-            playsInline
-            preload="auto"
-            className="w-full h-full object-cover md:object-contain"
-          />
-          {/* Soft radial studio vignette blending seamlessly into #ECEEEF */}
-          <div
+        {/* Animated Ascending Emblem with Ambient Pulse Ring */}
+        <div className="relative mb-6 flex items-center justify-center">
+          <motion.div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                'radial-gradient(ellipse 84% 84% at 50% 48%, rgba(236, 238, 239, 0) 56%, rgba(236, 238, 239, 0.92) 92%, #ECEEEF 100%)',
-            }}
+            initial={{ scale: 0.85, opacity: 0.5 }}
+            animate={{ scale: [1, 1.32, 1.48], opacity: [0.45, 0.16, 0] }}
+            transition={{ duration: 2.2, repeat: Infinity, ease: 'easeOut' }}
+            className="absolute inset-0 rounded-[22px] border border-[#2563eb]"
           />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.82, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+            className="relative rounded-[18px] p-1 bg-white/95 shadow-[0_20px_44px_-14px_rgba(29,78,216,0.34)] border border-[rgba(15,23,42,0.08)]"
+          >
+            <svg
+              width="66"
+              height="66"
+              viewBox="0 0 32 32"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <rect x="1" y="1" width="30" height="30" rx="9" fill="#0B0F19" />
+              <rect
+                x="1.5"
+                y="1.5"
+                width="29"
+                height="29"
+                rx="8.5"
+                stroke="rgba(255,255,255,0.18)"
+                strokeWidth="1"
+              />
+              <motion.path
+                d="M8.5 22.5V16.5C8.5 15.3954 9.39543 14.5 10.5 14.5H13.5"
+                stroke="#60A5FA"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0.4 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: 0.48, delay: 0.16, ease: [0.22, 1, 0.36, 1] }}
+              />
+              <motion.path
+                d="M13.5 22.5V12.5C13.5 11.3954 14.3954 10.5 15.5 10.5H18.5"
+                stroke="#FFFFFF"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0.4 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: 0.5, delay: 0.32, ease: [0.22, 1, 0.36, 1] }}
+              />
+              <motion.path
+                d="M18.5 22.5V8.5C18.5 7.67157 19.1716 7 20 7H22C22.8284 7 23.5 7.67157 23.5 8.5V22.5"
+                stroke="#FFFFFF"
+                strokeWidth="2.1"
+                strokeLinecap="round"
+                initial={{ pathLength: 0, opacity: 0.4 }}
+                animate={{ pathLength: 1, opacity: 1 }}
+                transition={{ duration: 0.55, delay: 0.48, ease: [0.22, 1, 0.36, 1] }}
+              />
+            </svg>
+          </motion.div>
         </div>
-      </motion.div>
 
-      {/* BEAT 1 (0% – 24%): TOP-LEFT on desktop, centered above frame on mobile */}
-      <motion.div
-        style={{ opacity: beat1Opacity, y: beat1Y }}
-        className="absolute top-16 left-5 right-5 text-center md:text-left md:right-auto md:top-16 md:left-14 lg:left-20 max-w-md z-20"
-      >
-        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1D4ED8]">
-          Step 01
-        </p>
-        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] mt-1.5 leading-[1.08]">
-          Every lesson builds
-        </h2>
-      </motion.div>
-
-      {/* BEAT 2 (24% – 48%): TOP-LEFT on desktop, centered above frame on mobile */}
-      <motion.div
-        style={{ opacity: beat2Opacity, y: beat2Y }}
-        className="absolute top-16 left-5 right-5 text-center md:text-left md:right-auto md:top-16 md:left-14 lg:left-20 max-w-md z-20"
-      >
-        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1D4ED8]">
-          Step 02
-        </p>
-        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] mt-1.5 leading-[1.08]">
-          Every challenge sharpens
-        </h2>
-      </motion.div>
-
-      {/* STAGE 3 (72% – 100%): Final Brand Lockup directly beneath centered Upward badge */}
-      <motion.div
-        style={{ opacity: lockupOpacity, y: lockupY }}
-        className="absolute inset-x-0 bottom-8 sm:bottom-11 md:bottom-12 flex flex-col items-center text-center px-6 z-20"
-      >
-        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#0F172A] leading-none">
-          Upward
-        </h1>
-        <p
-          className="text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#475569] mt-2"
-          style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+        {/* Letter-by-letter masked reveal + luminous gradient sweep for project title */}
+        <h1
+          className="font-display flex items-center justify-center overflow-hidden text-5xl sm:text-7xl font-extrabold tracking-[-0.04em] leading-[1.06]"
+          aria-label="Upward"
         >
-          Learning Management System
-        </p>
+          {TITLE_LETTERS.map((letter, idx) => (
+            <motion.span
+              key={`${letter}-${idx}`}
+              aria-hidden="true"
+              initial={{ y: '115%', opacity: 0, filter: 'blur(8px)', scale: 0.9 }}
+              animate={{ y: '0%', opacity: 1, filter: 'blur(0px)', scale: 1 }}
+              transition={{
+                duration: 0.56,
+                delay: 0.34 + idx * 0.055,
+                ease: [0.22, 1, 0.36, 1],
+              }}
+              className="inline-block text-[#0b0f19]"
+            >
+              {letter}
+            </motion.span>
+          ))}
+        </h1>
 
-        {/* Razor-thin cobalt hairline sweep */}
+        {/* Cobalt hairline sweep */}
         <motion.div
-          style={{ scaleX: hairlineScaleX, transformOrigin: '50% 50%' }}
-          className="mt-4 w-48 sm:w-56 h-[1.5px] bg-gradient-to-r from-transparent via-[#1D4ED8] to-transparent"
+          aria-hidden="true"
+          initial={{ scaleX: 0, opacity: 0 }}
+          animate={{ scaleX: 1, opacity: 1 }}
+          transition={{ duration: 0.6, delay: 0.78, ease: [0.22, 1, 0.36, 1] }}
+          style={{ transformOrigin: '50% 50%' }}
+          className="mt-4 w-48 sm:w-60 h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#1d4ed8] to-transparent"
         />
 
-        {/* Enter Workspace CTA */}
-        <motion.div style={{ opacity: enterOpacity, y: enterY }} className="mt-5">
+        {/* Official Tagline Reveal */}
+        <div className="overflow-hidden mt-3.5">
+          <motion.p
+            initial={{ y: '100%', opacity: 0 }}
+            animate={{ y: '0%', opacity: 1 }}
+            transition={{ duration: 0.52, delay: 0.92, ease: [0.22, 1, 0.36, 1] }}
+            className="text-xs sm:text-sm font-semibold tracking-[0.22em] uppercase text-[#475569]"
+            style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+          >
+            Learning Management System
+          </motion.p>
+        </div>
+
+        {/* Interactive Hint + Shimmer Enter CTA */}
+        <motion.div
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 1.18, ease: [0.22, 1, 0.36, 1] }}
+          className="mt-8 flex flex-col items-center gap-3"
+        >
           <button
             type="button"
-            onClick={triggerManualExit}
-            className="pointer-events-auto group ui-btn-primary px-6 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
+            onClick={triggerExit}
+            className="group relative overflow-hidden inline-flex items-center gap-2 rounded-full bg-[#0b0f19] px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-[0_12px_26px_-10px_rgba(29,78,216,0.45)] hover:bg-[#1d4ed8] transition-colors cursor-pointer"
           >
-            <span>Enter Workspace</span>
-            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-[4px]" />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent"
+            />
+            <span className="relative">Enter Platform</span>
+            <ArrowRight className="relative w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-[3px]" />
           </button>
-        </motion.div>
-      </motion.div>
 
-      {/* Bottom-Center "Scroll to climb" Pill Cue */}
-      <motion.div
-        style={{ opacity: scrollCueOpacity, y: scrollCueY }}
-        className="absolute bottom-7 inset-x-0 flex justify-center z-20"
-      >
-        <div className="inline-flex items-center gap-2 rounded-full bg-white/88 backdrop-blur-md border border-[rgba(15,23,42,0.1)] px-4 py-2 text-xs font-semibold text-[#0F172A] shadow-xs">
-          <span>Scroll to climb</span>
-          <motion.span
-            animate={{ y: [0, 3, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="inline-flex text-[#1D4ED8]"
-          >
-            <ArrowDown className="w-3.5 h-3.5" />
-          </motion.span>
-        </div>
+          <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#64748b]">
+            <Sparkles className="w-3 h-3 text-[#2563eb]" />
+            Move cursor or click for sparkles
+          </span>
+        </motion.div>
       </motion.div>
     </motion.div>
   );
