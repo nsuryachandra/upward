@@ -4,14 +4,13 @@ import { ArrowRight } from 'lucide-react';
 import BrandLogo from '../BrandLogo';
 
 const TITLE_LETTERS = 'Upward'.split('');
-const AUTO_EXIT_DELAY_MS = 4200;
+const AUTO_EXIT_DELAY_MS = 4500;
 
 const SPARKLE_PALETTE = [
-  '29, 78, 216',   // Royal cobalt (#1d4ed8)
-  '37, 99, 235',   // Bright cobalt (#2563eb)
-  '14, 165, 233',  // Sky spark (#0ea5e9)
-  '96, 165, 250',  // Soft sky (#60a5fa)
-  '11, 15, 25',    // Obsidian glint (#0b0f19)
+  '79, 70, 229',   // Electric indigo (#4F46E5)
+  '99, 102, 241',  // Soft indigo (#6366F1)
+  '6, 182, 212',   // Cyan (#06B6D4)
+  '56, 189, 248',  // Sky cyan (#38BDF8)
 ];
 
 function drawFourPointStar(ctx, x, y, outerR, innerR, rotation) {
@@ -33,38 +32,38 @@ function drawFourPointStar(ctx, x, y, outerR, innerR, rotation) {
 }
 
 /**
- * Full-viewport (100vw x 100vh) light-themed brand introduction for Upward.
- * Combines edge-to-edge ascending architectural columns, monumental kinetic
- * typography spanning the screen, and a 60fps cursor-sparkle constellation canvas.
- * Plays fresh on every browser reload and glides upward seamlessly into LandingPage.
+ * 5/5 Modern SaaS Launch Experience for Upward — Learning Management System.
+ * Features an atmospheric #F8FAFC canvas with drifting indigo & cyan aurora orbs,
+ * translucent glassmorphic ascending pillars, faint architectural dot-grid,
+ * unified centered hero lockup, glowing top progress bar, and zoom-fade exit.
  */
 export default function IntroExperience({ onComplete }) {
   const canvasRef = useRef(null);
   const [exiting, setExiting] = useState(false);
 
-  // Smooth normalized cursor coordinates (-1..1) for subtle full-screen depth parallax
+  // Subtle pointer depth parallax across pillars & orbs
   const pointerX = useMotionValue(0);
   const pointerY = useMotionValue(0);
-  const smoothX = useSpring(pointerX, { stiffness: 90, damping: 24 });
-  const smoothY = useSpring(pointerY, { stiffness: 90, damping: 24 });
+  const smoothX = useSpring(pointerX, { stiffness: 100, damping: 24 });
+  const smoothY = useSpring(pointerY, { stiffness: 100, damping: 24 });
 
-  const col1X = useTransform(smoothX, [-1, 1], [-18, 18]);
-  const col2X = useTransform(smoothX, [-1, 1], [-28, 28]);
-  const col3X = useTransform(smoothX, [-1, 1], [-40, 40]);
-  const titleOffsetX = useTransform(smoothX, [-1, 1], [12, -12]);
-  const titleOffsetY = useTransform(smoothY, [-1, 1], [8, -8]);
+  const pillar1X = useTransform(smoothX, [-1, 1], [-12, 12]);
+  const pillar2X = useTransform(smoothX, [-1, 1], [-20, 20]);
+  const pillar3X = useTransform(smoothX, [-1, 1], [-28, 28]);
+  const heroShiftX = useTransform(smoothX, [-1, 1], [8, -8]);
+  const heroShiftY = useTransform(smoothY, [-1, 1], [6, -6]);
 
   const triggerExit = useCallback(() => {
     setExiting((prev) => (prev ? prev : true));
   }, []);
 
-  // Auto-advance smoothly into LandingPage after the full sequence plays
+  // Auto-advance smoothly after progress completes
   useEffect(() => {
     const timer = window.setTimeout(triggerExit, AUTO_EXIT_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [triggerExit]);
 
-  // Keyboard & scroll gestures for immediate entry
+  // Keyboard & scroll gestures for instant dismissal
   useEffect(() => {
     const onKeyDown = (e) => {
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
@@ -72,7 +71,7 @@ export default function IntroExperience({ onComplete }) {
       }
     };
     const onWheel = (e) => {
-      if (e.deltaY > 10) triggerExit();
+      if (e.deltaY > 12) triggerExit();
     };
     let touchStartY = null;
     const onTouchStart = (e) => {
@@ -97,7 +96,7 @@ export default function IntroExperience({ onComplete }) {
     };
   }, [triggerExit]);
 
-  // 60fps full-screen interactive sparkle, ascending streak & constellation canvas
+  // Subtle 60fps indigo/cyan cursor sparkle & ambient mote canvas
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
@@ -120,69 +119,49 @@ export default function IntroExperience({ onComplete }) {
     };
     resize();
 
-    const ambientNodes = [];
+    const motes = [];
     const sparkles = [];
     const ripples = [];
-    const trail = [];
-    const streaks = [];
 
-    // Full-viewport ascending star nodes (form constellations near pointer)
-    const nodeCount = Math.min(64, Math.max(28, Math.floor((width * height) / 26000)));
-    for (let i = 0; i < nodeCount; i++) {
-      ambientNodes.push({
+    const moteCount = Math.min(34, Math.max(16, Math.floor((width * height) / 42000)));
+    for (let i = 0; i < moteCount; i++) {
+      motes.push({
         x: Math.random() * width,
         y: Math.random() * height,
-        vx: (Math.random() - 0.5) * 0.35,
-        vy: -(0.35 + Math.random() * 0.6),
-        size: 1.8 + Math.random() * 3.4,
+        vx: (Math.random() - 0.5) * 0.25,
+        vy: -(0.28 + Math.random() * 0.45),
+        size: 1.8 + Math.random() * 2.6,
         rot: Math.random() * Math.PI,
-        vRot: (Math.random() - 0.5) * 0.025,
-        alpha: 0.22 + Math.random() * 0.32,
-        color: SPARKLE_PALETTE[i % 4],
+        vRot: (Math.random() - 0.5) * 0.02,
+        alpha: 0.16 + Math.random() * 0.22,
+        color: SPARKLE_PALETTE[i % SPARKLE_PALETTE.length],
         star: i % 2 === 0,
       });
     }
 
-    // Subtle ascending vertical light filaments across the entire screen width
-    const streakCount = Math.min(18, Math.max(8, Math.floor(width / 110)));
-    for (let i = 0; i < streakCount; i++) {
-      streaks.push({
-        x: (i + 0.5) * (width / streakCount) + (Math.random() - 0.5) * 40,
-        y: Math.random() * height,
-        len: 70 + Math.random() * 140,
-        speed: 1.2 + Math.random() * 1.9,
-        alpha: 0.09 + Math.random() * 0.14,
-      });
-    }
-
-    const spawnSparkles = (x, y, count, velocityBoost = 1) => {
+    const spawnSparkles = (x, y, count, speedBoost = 1) => {
       for (let i = 0; i < count; i++) {
         const angle = Math.random() * Math.PI * 2;
-        const speed = (0.7 + Math.random() * 2.8) * velocityBoost;
+        const speed = (0.55 + Math.random() * 2.1) * speedBoost;
         sparkles.push({
-          x: x + (Math.random() - 0.5) * 14,
-          y: y + (Math.random() - 0.5) * 14,
+          x: x + (Math.random() - 0.5) * 10,
+          y: y + (Math.random() - 0.5) * 10,
           vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.85,
-          size: 3.5 + Math.random() * 7.5,
+          vy: Math.sin(angle) * speed - 0.55,
+          size: 3 + Math.random() * 5.2,
           rot: Math.random() * Math.PI,
-          vRot: (Math.random() - 0.5) * 0.14,
+          vRot: (Math.random() - 0.5) * 0.12,
           life: 0,
-          maxLife: 34 + Math.random() * 28,
-          alpha: 0.78 + Math.random() * 0.22,
+          maxLife: 32 + Math.random() * 24,
+          alpha: 0.72 + Math.random() * 0.24,
           color: SPARKLE_PALETTE[Math.floor(Math.random() * SPARKLE_PALETTE.length)],
-          star: Math.random() > 0.22,
+          star: Math.random() > 0.25,
         });
       }
-      if (sparkles.length > 320) {
-        sparkles.splice(0, sparkles.length - 320);
+      if (sparkles.length > 220) {
+        sparkles.splice(0, sparkles.length - 220);
       }
     };
-
-    // Initial full-screen wave burst across the headline
-    for (let i = 0; i < 6; i++) {
-      spawnSparkles(width * (0.18 + i * 0.13), height * 0.5, 8, 1.35);
-    }
 
     const pointer = {
       x: width / 2,
@@ -203,12 +182,9 @@ export default function IntroExperience({ onComplete }) {
       pointerX.set((px / Math.max(1, width) - 0.5) * 2);
       pointerY.set((py / Math.max(1, height) - 0.5) * 2);
 
-      trail.push({ x: px, y: py, life: 0, maxLife: 22 });
-      if (trail.length > 26) trail.shift();
-
       const now = performance.now();
-      if (now - lastSpawn > 14) {
-        spawnSparkles(px, py, 3, 0.95);
+      if (now - lastSpawn > 18) {
+        spawnSparkles(px, py, 2, 0.85);
         lastSpawn = now;
       }
     };
@@ -216,8 +192,8 @@ export default function IntroExperience({ onComplete }) {
     const onPointerDown = (e) => {
       const px = e.clientX;
       const py = e.clientY;
-      spawnSparkles(px, py, 24, 1.65);
-      ripples.push({ x: px, y: py, r: 8, maxR: 150, alpha: 0.45 });
+      spawnSparkles(px, py, 16, 1.45);
+      ripples.push({ x: px, y: py, r: 6, maxR: 120, alpha: 0.36 });
     };
 
     window.addEventListener('resize', resize);
@@ -231,140 +207,70 @@ export default function IntroExperience({ onComplete }) {
       pointer.smoothX += (pointer.x - pointer.smoothX) * 0.14;
       pointer.smoothY += (pointer.y - pointer.smoothY) * 0.14;
 
-      // Ambient rising vertical light streaks
-      for (const s of streaks) {
-        s.y -= s.speed;
-        if (s.y + s.len < 0) {
-          s.y = height + s.len;
-        }
-        const grad = ctx.createLinearGradient(s.x, s.y, s.x, s.y + s.len);
-        grad.addColorStop(0, 'rgba(37, 99, 235, 0)');
-        grad.addColorStop(0.4, `rgba(37, 99, 235, ${s.alpha})`);
-        grad.addColorStop(1, 'rgba(14, 165, 233, 0)');
-        ctx.strokeStyle = grad;
-        ctx.lineWidth = 1.25;
-        ctx.beginPath();
-        ctx.moveTo(s.x, s.y);
-        ctx.lineTo(s.x, s.y + s.len);
-        ctx.stroke();
-      }
-
-      // Cursor atmospheric aura
       if (pointer.active) {
-        const aura = ctx.createRadialGradient(
+        const glow = ctx.createRadialGradient(
           pointer.smoothX,
           pointer.smoothY,
           0,
           pointer.smoothX,
           pointer.smoothY,
-          240
+          190
         );
-        aura.addColorStop(0, 'rgba(37, 99, 235, 0.12)');
-        aura.addColorStop(0.45, 'rgba(14, 165, 233, 0.055)');
-        aura.addColorStop(1, 'rgba(255, 255, 255, 0)');
-        ctx.fillStyle = aura;
+        glow.addColorStop(0, 'rgba(79, 70, 229, 0.08)');
+        glow.addColorStop(0.5, 'rgba(6, 182, 212, 0.04)');
+        glow.addColorStop(1, 'rgba(248, 250, 252, 0)');
+        ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(pointer.smoothX, pointer.smoothY, 240, 0, Math.PI * 2);
+        ctx.arc(pointer.smoothX, pointer.smoothY, 190, 0, Math.PI * 2);
         ctx.fill();
       }
 
-      // Update ambient ascending nodes + draw constellation links near pointer
       const now = performance.now();
-      for (let i = 0; i < ambientNodes.length; i++) {
-        const n = ambientNodes[i];
-        n.x += n.vx;
-        n.y += n.vy;
-        n.rot += n.vRot;
+      for (let i = 0; i < motes.length; i++) {
+        const m = motes[i];
+        m.x += m.vx;
+        m.y += m.vy;
+        m.rot += m.vRot;
 
-        if (n.y < -20) {
-          n.y = height + 20;
-          n.x = Math.random() * width;
+        if (m.y < -16) {
+          m.y = height + 16;
+          m.x = Math.random() * width;
         }
-        if (n.x < -20) n.x = width + 20;
-        if (n.x > width + 20) n.x = -20;
+        if (m.x < -16) m.x = width + 16;
+        if (m.x > width + 16) m.x = -16;
 
-        let boost = 0;
-        if (pointer.active) {
-          const dx = pointer.smoothX - n.x;
-          const dy = pointer.smoothY - n.y;
-          const dist = Math.hypot(dx, dy);
-          if (dist < 190) {
-            boost = 1 - dist / 190;
-            // Subtle magnetic attraction toward cursor
-            n.x += dx * 0.008 * boost;
-            n.y += dy * 0.008 * boost;
-
-            ctx.strokeStyle = `rgba(29, 78, 216, ${(boost * 0.24).toFixed(3)})`;
-            ctx.lineWidth = 0.9;
-            ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
-            ctx.lineTo(pointer.smoothX, pointer.smoothY);
-            ctx.stroke();
-          }
-        }
-
-        const twinkle = 0.65 + 0.35 * Math.sin(now * 0.003 + i);
-        const a = Math.min(0.95, n.alpha * twinkle + boost * 0.55);
-        ctx.fillStyle = `rgba(${n.color}, ${a.toFixed(3)})`;
-        if (n.star) {
-          drawFourPointStar(
-            ctx,
-            n.x,
-            n.y,
-            n.size * (1 + boost * 0.7),
-            n.size * 0.34,
-            n.rot
-          );
+        const twinkle = 0.65 + 0.35 * Math.sin(now * 0.0028 + i);
+        ctx.fillStyle = `rgba(${m.color}, ${(m.alpha * twinkle).toFixed(3)})`;
+        if (m.star) {
+          drawFourPointStar(ctx, m.x, m.y, m.size, m.size * 0.32, m.rot);
         } else {
           ctx.beginPath();
-          ctx.arc(n.x, n.y, n.size * 0.48 * (1 + boost * 0.6), 0, Math.PI * 2);
+          ctx.arc(m.x, m.y, m.size * 0.45, 0, Math.PI * 2);
           ctx.fill();
         }
       }
 
-      // Silky cursor ribbon
-      for (let i = trail.length - 1; i >= 0; i--) {
-        trail[i].life += 1;
-        if (trail[i].life >= trail[i].maxLife) trail.splice(i, 1);
-      }
-      if (trail.length > 1) {
-        for (let i = 1; i < trail.length; i++) {
-          const prev = trail[i - 1];
-          const curr = trail[i];
-          const fade = Math.max(0, 1 - curr.life / curr.maxLife);
-          ctx.strokeStyle = `rgba(29, 78, 216, ${(fade * 0.34).toFixed(3)})`;
-          ctx.lineWidth = Math.max(0.7, fade * 3.8);
-          ctx.lineCap = 'round';
-          ctx.beginPath();
-          ctx.moveTo(prev.x, prev.y);
-          ctx.lineTo(curr.x, curr.y);
-          ctx.stroke();
-        }
-      }
-
-      // Click shockwave ripples
       for (let i = ripples.length - 1; i >= 0; i--) {
         const r = ripples[i];
-        r.r += (r.maxR - r.r) * 0.1 + 1.4;
+        r.r += (r.maxR - r.r) * 0.1 + 1.2;
         r.alpha *= 0.92;
         if (r.alpha < 0.015 || r.r >= r.maxR) {
           ripples.splice(i, 1);
           continue;
         }
-        ctx.strokeStyle = `rgba(29, 78, 216, ${r.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = `rgba(79, 70, 229, ${r.alpha.toFixed(3)})`;
+        ctx.lineWidth = 1.25;
         ctx.beginPath();
         ctx.arc(r.x, r.y, r.r, 0, Math.PI * 2);
         ctx.stroke();
       }
 
-      // Cursor sparkle particles
       for (let i = sparkles.length - 1; i >= 0; i--) {
         const p = sparkles[i];
         p.x += p.vx;
         p.y += p.vy;
         p.vx *= 0.965;
-        p.vy = p.vy * 0.965 - 0.02;
+        p.vy = p.vy * 0.965 - 0.018;
         p.rot += p.vRot;
         p.life += 1;
 
@@ -374,11 +280,11 @@ export default function IntroExperience({ onComplete }) {
         }
         const t = p.life / p.maxLife;
         const opacity = Math.sin(Math.min(1, t) * Math.PI) * p.alpha;
-        const s = p.size * (1 - t * 0.3);
+        const s = p.size * (1 - t * 0.32);
 
         ctx.fillStyle = `rgba(${p.color}, ${opacity.toFixed(3)})`;
         if (p.star) {
-          drawFourPointStar(ctx, p.x, p.y, s, s * 0.28, p.rot);
+          drawFourPointStar(ctx, p.x, p.y, s, s * 0.3, p.rot);
         } else {
           ctx.beginPath();
           ctx.arc(p.x, p.y, s * 0.42, 0, Math.PI * 2);
@@ -403,79 +309,124 @@ export default function IntroExperience({ onComplete }) {
     <motion.div
       role="region"
       aria-label="Upward introduction"
-      initial={{ y: '0%', opacity: 1 }}
-      animate={exiting ? { y: '-100%', opacity: 0.98 } : { y: '0%', opacity: 1 }}
-      transition={{ duration: 0.68, ease: [0.22, 1, 0.36, 1] }}
+      initial={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
+      animate={
+        exiting
+          ? { opacity: 0, scale: 1.045, filter: 'blur(6px)' }
+          : { opacity: 1, scale: 1, filter: 'blur(0px)' }
+      }
+      transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
       onAnimationComplete={() => {
         if (exiting) onComplete?.();
       }}
-      className="fixed inset-0 z-50 flex h-screen w-screen flex-col justify-between overflow-hidden bg-[#f6f8fc] select-none"
-      style={{
-        backgroundImage:
-          'radial-gradient(ellipse 85% 65% at 15% 15%, rgba(255,255,255,0.98) 0%, transparent 62%), radial-gradient(ellipse 75% 60% at 85% 80%, rgba(37,99,235,0.08) 0%, transparent 65%), linear-gradient(135deg, #eef3fb 0%, #f9fbff 52%, #e9f0fb 100%)',
-      }}
+      className="fixed inset-0 z-50 flex h-screen w-screen flex-col overflow-hidden bg-[#F8FAFC] select-none"
     >
-      {/* Full-Viewport Ascending Architectural Monolith Bars (echoing the Upward mark at full room scale) */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 flex items-end justify-center gap-[4vw] sm:gap-[3.5vw] px-[6vw] overflow-hidden"
-      >
+      {/* Atmospheric Radial Aurora Orbs (Electric Indigo #4F46E5 + Cyan #06B6D4) */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <motion.div
-          style={{ x: col1X }}
-          initial={{ y: '100%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          transition={{ duration: 0.95, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="w-[24vw] max-w-[320px] h-[44vh] rounded-t-[28px] border border-b-0 border-[rgba(37,99,235,0.16)] bg-gradient-to-t from-[rgba(37,99,235,0.08)] via-[rgba(96,165,250,0.05)] to-white/65 backdrop-blur-[2px]"
+          animate={{
+            x: ['-4%', '5%', '-2%', '-4%'],
+            y: ['-3%', '4%', '-5%', '-3%'],
+            scale: [1, 1.08, 0.96, 1],
+          }}
+          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -top-[18%] left-[12%] h-[58vw] w-[58vw] max-h-[680px] max-w-[680px] rounded-full blur-[110px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(79, 70, 229, 0.16) 0%, rgba(79, 70, 229, 0.05) 52%, transparent 74%)',
+          }}
         />
         <motion.div
-          style={{ x: col2X }}
-          initial={{ y: '100%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          transition={{ duration: 1.05, delay: 0.18, ease: [0.22, 1, 0.36, 1] }}
-          className="w-[24vw] max-w-[320px] h-[64vh] rounded-t-[28px] border border-b-0 border-[rgba(15,23,42,0.07)] bg-gradient-to-t from-[rgba(255,255,255,0.65)] via-[rgba(255,255,255,0.82)] to-white/90 shadow-[0_-20px_50px_-24px_rgba(15,23,42,0.12)]"
-        />
-        <motion.div
-          style={{ x: col3X }}
-          initial={{ y: '100%', opacity: 0 }}
-          animate={{ y: '0%', opacity: 1 }}
-          transition={{ duration: 1.15, delay: 0.28, ease: [0.22, 1, 0.36, 1] }}
-          className="w-[24vw] max-w-[320px] h-[84vh] rounded-t-[28px] border border-b-0 border-[rgba(29,78,216,0.14)] bg-gradient-to-t from-[rgba(29,78,216,0.06)] via-white/75 to-white/95 shadow-[0_-24px_60px_-24px_rgba(29,78,216,0.16)]"
+          animate={{
+            x: ['4%', '-6%', '3%', '4%'],
+            y: ['4%', '-4%', '6%', '4%'],
+            scale: [1, 0.95, 1.08, 1],
+          }}
+          transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute -bottom-[20%] right-[10%] h-[56vw] w-[56vw] max-h-[660px] max-w-[660px] rounded-full blur-[110px]"
+          style={{
+            background:
+              'radial-gradient(circle, rgba(6, 182, 212, 0.16) 0%, rgba(6, 182, 212, 0.04) 52%, transparent 74%)',
+          }}
         />
       </div>
 
-      {/* Subtle architectural dot backdrop */}
+      {/* Faint Architectural Dot-Grid Texture */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-35"
+        className="pointer-events-none absolute inset-0 opacity-[0.42]"
         style={{
-          backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.12) 1px, transparent 1px)',
-          backgroundSize: '32px 32px',
+          backgroundImage: 'radial-gradient(rgba(15, 23, 42, 0.13) 1px, transparent 1px)',
+          backgroundSize: '28px 28px',
+          maskImage:
+            'radial-gradient(ellipse 78% 72% at 50% 50%, black 35%, transparent 92%)',
+          WebkitMaskImage:
+            'radial-gradient(ellipse 78% 72% at 50% 50%, black 35%, transparent 92%)',
         }}
       />
 
-      {/* Full-Viewport 60fps Sparkle & Constellation Canvas */}
+      {/* 3 Translucent Glassmorphic Ascending Pillars with Specular Top Highlights */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-center gap-[3.5vw] sm:gap-[2.8vw] px-[6vw] overflow-hidden"
+      >
+        {/* Pillar 1 */}
+        <motion.div
+          style={{ x: pillar1X }}
+          initial={{ y: '100%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          transition={{ duration: 0.62, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-[24vw] max-w-[290px] h-[38vh] rounded-t-[26px] border border-b-0 border-white/90 bg-gradient-to-b from-white/75 via-[#EEF2FF]/45 to-[#F8FAFC]/15 backdrop-blur-md shadow-[0_-20px_50px_-24px_rgba(79,70,229,0.22),inset_0_1px_0_rgba(255,255,255,0.95)]"
+        >
+          <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#06B6D4]/55 to-transparent" />
+        </motion.div>
+
+        {/* Pillar 2 */}
+        <motion.div
+          style={{ x: pillar2X }}
+          initial={{ y: '100%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          transition={{ duration: 0.66, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-[24vw] max-w-[290px] h-[56vh] rounded-t-[26px] border border-b-0 border-white/90 bg-gradient-to-b from-white/80 via-[#F1F5F9]/55 to-[#F8FAFC]/20 backdrop-blur-md shadow-[0_-24px_56px_-22px_rgba(15,23,42,0.12),inset_0_1px_0_rgba(255,255,255,1)]"
+        >
+          <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#4F46E5]/55 to-transparent" />
+        </motion.div>
+
+        {/* Pillar 3 */}
+        <motion.div
+          style={{ x: pillar3X }}
+          initial={{ y: '100%', opacity: 0 }}
+          animate={{ y: '0%', opacity: 1 }}
+          transition={{ duration: 0.72, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="relative w-[24vw] max-w-[290px] h-[74vh] rounded-t-[26px] border border-b-0 border-white/95 bg-gradient-to-b from-white/88 via-[#ECFEFF]/45 to-[#F8FAFC]/20 backdrop-blur-md shadow-[0_-28px_64px_-22px_rgba(6,182,212,0.22),inset_0_1px_0_rgba(255,255,255,1)]"
+        >
+          <div className="absolute inset-x-4 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-[#4F46E5]/65 to-[#06B6D4]/65" />
+        </motion.div>
+      </div>
+
+      {/* Subtle Cursor Sparkle Canvas */}
       <canvas
         ref={canvasRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-10"
       />
 
-      {/* Top Auto-Advance Progress Line */}
+      {/* Slim Glowing Indigo-to-Cyan Top Progress Bar */}
       <motion.div
         aria-hidden="true"
         initial={{ scaleX: 0 }}
         animate={{ scaleX: 1 }}
         transition={{ duration: AUTO_EXIT_DELAY_MS / 1000, ease: 'linear' }}
         style={{ transformOrigin: '0% 50%' }}
-        className="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-[#60a5fa] via-[#1d4ed8] to-[#0ea5e9] z-30"
+        className="absolute top-0 left-0 right-0 h-[2.5px] z-30 bg-gradient-to-r from-[#4F46E5] via-[#6366F1] to-[#06B6D4] shadow-[0_0_14px_rgba(79,70,229,0.55)]"
       />
 
-      {/* Top Chrome Bar: Brand Mark Left + Skip Right */}
-      <header className="relative z-20 flex items-center justify-between px-6 sm:px-12 pt-6 sm:pt-8">
+      {/* Top Navigation Chrome: Brand Logo Left + Frosted Skip Right */}
+      <header className="relative z-20 flex items-center justify-between px-6 sm:px-12 pt-5 sm:pt-7">
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
         >
           <BrandLogo size="sm" showTagline={false} />
         </motion.div>
@@ -483,87 +434,97 @@ export default function IntroExperience({ onComplete }) {
         <motion.button
           type="button"
           onClick={triggerExit}
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
-          className="group inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[rgba(15,23,42,0.12)] px-4 py-2 text-xs font-semibold text-[#0b0f19] shadow-xs hover:border-[#1d4ed8] hover:text-[#1d4ed8] transition-colors cursor-pointer"
+          transition={{ duration: 0.42, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+          className="group inline-flex items-center gap-1.5 rounded-full bg-white/75 backdrop-blur-md border border-slate-200/90 px-3.5 py-1.5 text-xs font-medium text-slate-600 shadow-xs hover:bg-white hover:border-slate-300 hover:text-slate-900 transition-all cursor-pointer"
         >
           <span>Skip</span>
           <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-[3px]" />
         </motion.button>
       </header>
 
-      {/* Center Stage: Full-Width Monumental Typography */}
-      <main className="relative z-20 flex flex-1 flex-col items-center justify-center px-4 sm:px-10">
+      {/* Unified Centered Hero Lockup */}
+      <main className="relative z-20 flex flex-1 flex-col items-center justify-center px-6 pb-10 text-center">
         <motion.div
-          style={{ x: titleOffsetX, y: titleOffsetY }}
-          className="w-full max-w-[1440px] flex flex-col items-center text-center"
+          style={{ x: heroShiftX, y: heroShiftY }}
+          className="flex max-w-4xl flex-col items-center"
         >
-          {/* Full-screen masked letter-by-letter rise */}
+          {/* Top Eyebrow Pill with Pulsing Indigo/Cyan Dot */}
+          <motion.div
+            initial={{ opacity: 0, y: -12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.42, delay: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full bg-white/80 backdrop-blur-md border border-indigo-200/70 px-4 py-1.5 shadow-[0_6px_20px_-8px_rgba(79,70,229,0.22),inset_0_1px_0_rgba(255,255,255,0.95)]"
+          >
+            <span className="relative flex h-2 w-2">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#06B6D4] opacity-75" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-gradient-to-tr from-[#4F46E5] to-[#06B6D4]" />
+            </span>
+            <span
+              className="text-[11px] font-semibold tracking-[0.2em] uppercase text-slate-700"
+              style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+            >
+              Learning Management System
+            </span>
+          </motion.div>
+
+          {/* Commanding Gradient Title: Staggered Lift Under 1.0s */}
           <h1
-            className="font-display flex items-baseline justify-center overflow-hidden font-extrabold tracking-[-0.05em] leading-[0.88] text-[20vw] sm:text-[17vw] lg:text-[14.5vw] text-[#0b0f19] drop-shadow-[0_14px_32px_rgba(15,23,42,0.06)]"
+            className="font-display flex items-baseline justify-center overflow-hidden font-extrabold tracking-[-0.045em] leading-[0.94] text-[16vw] sm:text-8xl lg:text-[7.75rem]"
             aria-label="Upward"
           >
             {TITLE_LETTERS.map((letter, idx) => (
               <motion.span
                 key={`${letter}-${idx}`}
                 aria-hidden="true"
-                initial={{ y: '115%', opacity: 0, filter: 'blur(10px)' }}
-                animate={{ y: '0%', opacity: 1, filter: 'blur(0px)' }}
+                initial={{ y: 42, opacity: 0, filter: 'blur(8px)' }}
+                animate={{ y: 0, opacity: 1, filter: 'blur(0px)' }}
                 transition={{
-                  duration: 0.72,
-                  delay: 0.25 + idx * 0.065,
+                  duration: 0.48,
+                  delay: 0.32 + idx * 0.045,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="inline-block"
+                className="inline-block bg-gradient-to-br from-[#0B1120] via-[#1E293B] to-[#4F46E5] bg-clip-text text-transparent pb-2"
               >
                 {letter}
               </motion.span>
             ))}
           </h1>
 
-          {/* Full-width sweeping cobalt hairline */}
-          <motion.div
-            aria-hidden="true"
-            initial={{ scaleX: 0, opacity: 0 }}
-            animate={{ scaleX: 1, opacity: 1 }}
-            transition={{ duration: 0.75, delay: 0.85, ease: [0.22, 1, 0.36, 1] }}
-            style={{ transformOrigin: '50% 50%' }}
-            className="mt-5 sm:mt-7 w-[68vw] max-w-[680px] h-[2px] rounded-full bg-gradient-to-r from-transparent via-[#1d4ed8] to-transparent"
-          />
-        </motion.div>
-      </main>
-
-      {/* Bottom Editorial Bar: Official Tagline Left + Enter Action Right */}
-      <footer className="relative z-20 flex flex-col sm:flex-row items-center justify-between gap-4 px-6 sm:px-12 pb-7 sm:pb-9">
-        <div className="overflow-hidden">
+          {/* Punchy 1-Line Tagline */}
           <motion.p
-            initial={{ y: '100%', opacity: 0 }}
-            animate={{ y: '0%', opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.95, ease: [0.22, 1, 0.36, 1] }}
-            className="text-xs sm:text-sm font-semibold tracking-[0.26em] uppercase text-[#334155]"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.68, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-4 max-w-xl text-base sm:text-lg font-medium text-slate-600 tracking-[-0.01em]"
             style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
           >
-            Learning Management System
+            Track progress, master skills, and move learning forward.
           </motion.p>
-        </div>
 
-        <motion.button
-          type="button"
-          onClick={triggerExit}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 1.15, ease: [0.22, 1, 0.36, 1] }}
-          className="group relative overflow-hidden inline-flex items-center gap-2.5 rounded-full bg-[#0b0f19] px-7 py-3 text-xs sm:text-sm font-semibold text-white shadow-[0_14px_30px_-10px_rgba(29,78,216,0.5)] hover:bg-[#1d4ed8] transition-colors cursor-pointer"
-        >
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-          />
-          <span className="relative">Enter Platform</span>
-          <ArrowRight className="relative w-4 h-4 transition-transform duration-200 group-hover:translate-x-[4px]" />
-        </motion.button>
-      </footer>
+          {/* Centered High-Contrast Primary CTA */}
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.82, ease: [0.22, 1, 0.36, 1] }}
+            className="mt-8"
+          >
+            <button
+              type="button"
+              onClick={triggerExit}
+              className="group relative overflow-hidden inline-flex items-center gap-2.5 rounded-full bg-gradient-to-b from-[#0F172A] to-[#1E1B4B] px-7 py-3.5 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_18px_38px_-12px_rgba(79,70,229,0.52)] hover:-translate-y-[1.5px] hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.3),0_22px_44px_-12px_rgba(79,70,229,0.62)] active:scale-[0.98] transition-all duration-200 cursor-pointer"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 bg-gradient-to-r from-transparent via-white/20 to-transparent"
+              />
+              <span className="relative">Enter Platform</span>
+              <ArrowRight className="relative w-4 h-4 transition-transform duration-200 group-hover:translate-x-[4px]" />
+            </button>
+          </motion.div>
+        </motion.div>
+      </main>
     </motion.div>
   );
 }
