@@ -87,7 +87,7 @@ async function seed() {
 
   // 2. Seed Users (Admin, Instructors, Students)
   const admin = await User.create({
-    name: 'Aarav Mehta (Demo Admin)',
+    name: 'Surya',
     email: 'admin@upward.demo',
     passwordHash: demoPasswordHash,
     role: 'admin',
