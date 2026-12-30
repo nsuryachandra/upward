@@ -84,7 +84,7 @@ export default function LoginPage() {
     setSubmitting(true);
     try {
       const normalizedEmail = email.trim();
-      const loggedUser = await login(normalizedEmail, password);
+      const loggedUser = await login(normalizedEmail, password, rememberMe);
       try {
         if (rememberMe) {
           window.localStorage.setItem(REMEMBERED_EMAIL_KEY, normalizedEmail);
@@ -284,7 +284,7 @@ export default function LoginPage() {
               </span>
             </span>
             <span className="text-xs font-medium text-[var(--ui-ink-soft)] group-hover:text-[var(--ui-ink)] transition-colors">
-              Remember me
+              Remember me for 7 days
             </span>
           </label>
         </motion.div>

@@ -18,16 +18,19 @@ const authLimiter = rateLimit({
   },
 });
 
-function getCookieOptions() {
+function getCookieOptions(persistent = true) {
   const isProd = process.env.NODE_ENV === 'production';
   const crossSite = process.env.CROSS_SITE_COOKIES === 'true';
-  return {
+  const options = {
     httpOnly: true,
     sameSite: isProd && crossSite ? 'none' : 'lax',
     secure: isProd,
-    maxAge: 7 * 24 * 60 * 60 * 1000,
     path: '/',
   };
+  if (persistent) {
+    options.maxAge = 7 * 24 * 60 * 60 * 1000;
+  }
+  return options;
 }
 
 function sanitizeUser(user) {
@@ -92,7 +95,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
       expiresIn: process.env.JWT_EXPIRES_IN || '7d',
     });
 
-    res.cookie('upward_token', token, getCookieOptions());
+    res.cookie('upward_token', token, getCookieOptions(true));
 
     res.status(201).json({
       message: 'Account created successfully.',
@@ -106,7 +109,7 @@ router.post('/register', authLimiter, async (req, res, next) => {
 // POST /api/v1/auth/login
 router.post('/login', authLimiter, async (req, res, next) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, rememberMe = true } = req.body;
 
     if (!email || !password) {
       return res.status(400).json({ message: 'Email address and password are required.' });
@@ -131,11 +134,12 @@ router.post('/login', authLimiter, async (req, res, next) => {
       });
     }
 
+    const shouldPersist = Boolean(rememberMe);
     const token = jwt.sign({ userId: user._id, role: user.role }, process.env.JWT_SECRET, {
-      expiresIn: process.env.JWT_EXPIRES_IN || '7d',
+      expiresIn: shouldPersist ? process.env.JWT_EXPIRES_IN || '7d' : '1d',
     });
 
-    res.cookie('upward_token', token, getCookieOptions());
+    res.cookie('upward_token', token, getCookieOptions(shouldPersist));
 
     res.json({
       message: 'Signed in successfully.',

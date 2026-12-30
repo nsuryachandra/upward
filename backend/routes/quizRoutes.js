@@ -309,6 +309,10 @@ quizRoutes.put('/:quizId', protect, requireRole('instructor'), validateObjectId(
       return res.status(403).json({ message: 'You can only update your own assessments.' });
     }
 
+    if (req.body.questions !== undefined && (!Array.isArray(req.body.questions) || req.body.questions.length === 0)) {
+      return res.status(400).json({ message: 'Assessment must include at least one question.' });
+    }
+
     const allowed = [
       'title',
       'description',

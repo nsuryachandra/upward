@@ -28,8 +28,8 @@ export function AuthProvider({ children }) {
     fetchCurrentUser();
   }, [fetchCurrentUser]);
 
-  const login = async (email, password) => {
-    const data = await api.post('/auth/login', { email, password });
+  const login = async (email, password, rememberMe = true) => {
+    const data = await api.post('/auth/login', { email, password, rememberMe });
     setUser(data.user);
     setSessionMessage('');
     return data.user;

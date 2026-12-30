@@ -123,6 +123,12 @@ const questionSchema = new mongoose.Schema(
       type: Number,
       required: true,
       min: 0,
+      validate: {
+        validator: function (val) {
+          return Array.isArray(this.options) && Number.isInteger(val) && val < this.options.length;
+        },
+        message: 'correctOptionIndex must reference an existing option.',
+      },
     },
     marks: { type: Number, default: 1, min: 1 },
     explanation: { type: String, default: '' },

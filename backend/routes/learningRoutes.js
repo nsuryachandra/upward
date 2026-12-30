@@ -192,6 +192,15 @@ lessonRoutes.put('/:lessonId', protect, requireRole('instructor'), validateObjec
       return res.status(403).json({ message: 'You can only update lessons in your own courses.' });
     }
 
+    if (req.body.moduleId !== undefined) {
+      if (!isValidObjectId(req.body.moduleId) || !course.modules.id(req.body.moduleId)) {
+        return res.status(400).json({
+          message: 'Target moduleId does not exist in this course.',
+          code: 'INVALID_MODULE_ID',
+        });
+      }
+    }
+
     const allowed = [
       'title',
       'moduleId',

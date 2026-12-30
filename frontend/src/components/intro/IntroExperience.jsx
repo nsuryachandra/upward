@@ -1,458 +1,264 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { useReducedMotion } from 'framer-motion';
-import gsap from 'gsap';
-import IntroSculpture from './IntroSculpture';
-import './intro.css';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  motion,
+  useMotionValueEvent,
+  useScroll,
+  useTransform,
+} from 'framer-motion';
+import { ArrowDown, ArrowRight } from 'lucide-react';
+
+const ACTIVE_VIDEO_END_SECONDS = 5.0;
+const SCRUB_SCROLL_END = 0.72;
 
 /**
- * Full-viewport Three.js + GSAP Brand Introduction ("The Art of Progress")
- * placed before the preserved Upward public landing page.
+ * Keynote-grade scroll-scrubbed introduction powered by /bdfintro.mp4 (0.0s -> 5.0s).
+ * Maps 0% -> 72% sticky scroll to active animation frames via RAF lerp interpolation,
+ * reveals frame-synced editorial typography, and transitions seamlessly into LandingPage.
  */
-export default function IntroExperience({ onComplete }) {
-  const reducedMotion = Boolean(useReducedMotion());
-  const stageRef = useRef(null);
-  const sculptureRef = useRef(null);
-  const logoGroupRef = useRef(null);
-  const copyGroupRef = useRef(null);
-  const scrollCueRef = useRef(null);
-  const scrollHairlineRef = useRef(null);
+export default function IntroExperience({ trackRef, onComplete }) {
+  const videoRef = useRef(null);
+  const targetTimeRef = useRef(0);
+  const currentTimeRef = useRef(0);
+  const rafRef = useRef(null);
+  const [manualExiting, setManualExiting] = useState(false);
 
-  const exitingRef = useRef(false);
-  const completedRef = useRef(false);
-  const scrollProgressRef = useRef(0);
-  const touchStartYRef = useRef(null);
-  const relaxTweenRef = useRef(null);
-  const exitFallbackRef = useRef(null);
+  // Sticky sequence progress across 0 -> 160vh (offset: start start -> end end)
+  const { scrollYProgress: progress } = useScroll({
+    target: trackRef,
+    offset: ['start start', 'end end'],
+  });
 
-  const finishIntro = useCallback(() => {
-    if (completedRef.current) return;
-    completedRef.current = true;
-    exitingRef.current = true;
-    if (exitFallbackRef.current) clearTimeout(exitFallbackRef.current);
-    window.scrollTo({ top: 0, behavior: 'auto' });
-    onComplete?.();
-    requestAnimationFrame(() => {
-      const mainEl = document.querySelector('main');
-      if (mainEl) {
-        if (!mainEl.hasAttribute('tabindex')) mainEl.setAttribute('tabindex', '-1');
-        mainEl.focus({ preventScroll: true });
-      }
-    });
-  }, [onComplete]);
+  // Scroll-out upward curtain glide across remaining 100vh (offset: end end -> end start)
+  const { scrollYProgress: exitProgress } = useScroll({
+    target: trackRef,
+    offset: ['end end', 'end start'],
+  });
 
-  const triggerExit = useCallback(
-    (mode = 'enter') => {
-      if (exitingRef.current) return;
-      exitingRef.current = true;
-      if (relaxTweenRef.current) relaxTweenRef.current.kill();
+  // Update target video timestamp whenever scroll progress changes
+  useMotionValueEvent(progress, 'change', (latest) => {
+    const normalized = Math.min(1, Math.max(0, latest / SCRUB_SCROLL_END));
+    targetTimeRef.current = normalized * ACTIVE_VIDEO_END_SECONDS;
+  });
 
-      if (reducedMotion || !stageRef.current) {
-        finishIntro();
-        return;
-      }
+  // Auto-complete cleanly once the intro slides completely out of view
+  useMotionValueEvent(exitProgress, 'change', (v) => {
+    if (v >= 0.995 && !manualExiting) {
+      onComplete?.(true);
+    }
+  });
 
-      if (mode === 'enter') {
-        sculptureRef.current?.playExit();
-      }
-
-      const tl = gsap.timeline({
-        onComplete: finishIntro,
-      });
-
-      if (mode === 'skip') {
-        tl.to(stageRef.current, { opacity: 0, duration: 0.28, ease: 'power2.out' }, 0);
-      } else {
-        tl.to(
-          [copyGroupRef.current, scrollCueRef.current, logoGroupRef.current],
-          {
-            y: -32,
-            opacity: 0,
-            duration: 0.34,
-            stagger: 0.03,
-            ease: 'power3.in',
-          },
-          0
-        );
-        // Smooth upward clip-path reveal + subtle opacity fade so ZERO edges ever linger behind the navbar
-        tl.to(
-          stageRef.current,
-          {
-            clipPath: 'inset(0% 0% 100% 0%)',
-            opacity: 0,
-            duration: 0.62,
-            ease: 'power4.inOut',
-          },
-          0.14
-        );
-      }
-
-      exitFallbackRef.current = setTimeout(finishIntro, mode === 'skip' ? 380 : 860);
-    },
-    [finishIntro, reducedMotion]
-  );
-
-  // Lock body scroll strictly while intro stage is active, restoring cleanly on unmount
+  // 60fps RAF lerp loop scrubbing video.currentTime smoothly
   useEffect(() => {
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
+    const video = videoRef.current;
+    if (!video) return undefined;
+
+    const handleLoaded = () => {
+      video.pause();
+      if (video.currentTime === 0) {
+        video.currentTime = 0.01;
+      }
+    };
+
+    video.addEventListener('loadedmetadata', handleLoaded);
+    if (video.readyState >= 1) handleLoaded();
+
+    const tick = () => {
+      const maxPlayable = Math.min(
+        ACTIVE_VIDEO_END_SECONDS,
+        Number.isFinite(video.duration) && video.duration > 0
+          ? video.duration
+          : ACTIVE_VIDEO_END_SECONDS
+      );
+
+      const clampedTarget = Math.min(maxPlayable, Math.max(0, targetTimeRef.current));
+      currentTimeRef.current += (clampedTarget - currentTimeRef.current) * 0.18;
+
+      if (
+        video.readyState >= 2 &&
+        !video.seeking &&
+        Math.abs(video.currentTime - currentTimeRef.current) > 0.012
+      ) {
+        video.currentTime = currentTimeRef.current;
+      }
+
+      rafRef.current = window.requestAnimationFrame(tick);
+    };
+
+    rafRef.current = window.requestAnimationFrame(tick);
+
     return () => {
-      document.body.style.overflow = prevOverflow;
-      if (exitFallbackRef.current) clearTimeout(exitFallbackRef.current);
+      video.removeEventListener('loadedmetadata', handleLoaded);
+      if (rafRef.current) window.cancelAnimationFrame(rafRef.current);
     };
   }, []);
 
-  // GSAP Opening Timeline (Phase A Logo -> Phase B/C 3D Sweep -> Phase D/E Typography & Dock)
+  const triggerManualExit = useCallback(() => {
+    if (manualExiting) return;
+    setManualExiting(true);
+  }, [manualExiting]);
+
   useEffect(() => {
-    if (reducedMotion || !stageRef.current) return undefined;
-
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline();
-
-      // Phase A: Logo geometric stroke construction
-      tl.fromTo(
-        '.upward-logo-box',
-        { opacity: 0, scale: 0.85 },
-        { opacity: 1, scale: 1, duration: 0.45, ease: 'power3.out' },
-        0.05
-      );
-      tl.fromTo(
-        '.upward-logo-stroke',
-        { strokeDasharray: 40, strokeDashoffset: 40 },
-        { strokeDashoffset: 0, duration: 0.52, stagger: 0.1, ease: 'power3.out' },
-        0.15
-      );
-      tl.fromTo(
-        '.upward-logo-wordmark',
-        { yPercent: 100, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
-        0.24
-      );
-
-      // Phase D: Kicker & hairline reveal synchronized cleanly with 3D assembly
-      tl.fromTo(
-        '.upward-intro-kicker-line',
-        { scaleX: 0 },
-        { scaleX: 1, duration: 0.45, ease: 'power3.out' },
-        0.65
-      );
-      tl.fromTo(
-        '.upward-intro-kicker-text',
-        { y: 10, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
-        0.68
-      );
-
-      // Line-by-line masked headline reveal
-      tl.fromTo(
-        '.upward-hero-line',
-        { yPercent: 112, opacity: 0 },
-        { yPercent: 0, opacity: 1, duration: 0.65, stagger: 0.12, ease: 'power4.out' },
-        0.8
-      );
-      tl.fromTo(
-        '.upward-hero-underline',
-        { scaleX: 0 },
-        { scaleX: 1, duration: 0.52, ease: 'power3.out' },
-        1.18
-      );
-
-      // Phase E: Supporting copy, Experience Upward CTA & scroll cue
-      tl.fromTo(
-        '.upward-intro-support',
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
-        1.12
-      );
-      tl.fromTo(
-        '.upward-intro-cta-wrap',
-        { y: 14, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.48, ease: 'power3.out' },
-        1.28
-      );
-      tl.fromTo(
-        scrollCueRef.current,
-        { y: 10, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out' },
-        1.45
-      );
-
-      // Subtle perpetual scroll dot cue
-      gsap.to('.upward-intro-scroll-dot', {
-        y: 8,
-        opacity: 0.3,
-        duration: 0.9,
-        repeat: -1,
-        yoyo: true,
-        ease: 'sine.inOut',
-        delay: 1.75,
-      });
-    }, stageRef);
-
-    return () => ctx.revert();
-  }, [reducedMotion]);
-
-  // Wheel, touch, and keyboard entry listeners
-  useEffect(() => {
-    let relaxTimer = null;
-
-    const applyScrollVisual = (p) => {
-      scrollProgressRef.current = p;
-      sculptureRef.current?.setScrollProgress(p);
-      if (scrollHairlineRef.current) {
-        gsap.set(scrollHairlineRef.current, { scaleX: p });
-      }
-      if (copyGroupRef.current) {
-        gsap.set(copyGroupRef.current, { y: -p * 32, opacity: 1 - p * 0.75 });
-      }
+    const onKey = (e) => {
+      if (e.key === 'Escape') triggerManualExit();
     };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [triggerManualExit]);
 
-    const scheduleRelax = () => {
-      if (relaxTimer) clearTimeout(relaxTimer);
-      relaxTimer = setTimeout(() => {
-        if (exitingRef.current) return;
-        const proxy = { p: scrollProgressRef.current };
-        relaxTweenRef.current = gsap.to(proxy, {
-          p: 0,
-          duration: 0.35,
-          ease: 'power3.out',
-          onUpdate: () => applyScrollVisual(proxy.p),
-        });
-      }, 160);
-    };
+  // Subtle top progress & initial scroll pill
+  const progressBarScaleX = useTransform(progress, [0, 1], [0, 1]);
+  const scrollCueOpacity = useTransform(progress, [0, 0.05], [1, 0]);
+  const scrollCueY = useTransform(progress, [0, 0.05], [0, 8]);
 
-    const handleWheel = (e) => {
-      if (exitingRef.current || e.deltaY <= 0) return;
-      e.preventDefault();
+  // Beat 1 (0% -> 24% scroll | 0.0s -> 1.4s): Top-left desktop / top-center mobile
+  const beat1Opacity = useTransform(progress, [0, 0.03, 0.18, 0.24], [0, 1, 1, 0]);
+  const beat1Y = useTransform(progress, [0, 0.05, 0.18, 0.24], [14, 0, 0, -10]);
 
-      if (reducedMotion) {
-        triggerExit('enter');
-        return;
-      }
+  // Beat 2 (24% -> 48% scroll | 1.4s -> 3.0s): Top-left desktop / top-center mobile
+  const beat2Opacity = useTransform(progress, [0.24, 0.29, 0.42, 0.48], [0, 1, 1, 0]);
+  const beat2Y = useTransform(progress, [0.24, 0.29, 0.42, 0.48], [14, 0, 0, -10]);
 
-      if (relaxTweenRef.current) relaxTweenRef.current.kill();
-      const next = Math.min(1, scrollProgressRef.current + Math.min(e.deltaY, 120) / 220);
-      applyScrollVisual(next);
+  // Video lift during Final Lockup (72% -> 88%) so title fits cleanly underneath badge
+  const videoShiftY = useTransform(progress, [0.72, 0.88], [0, -44]);
 
-      if (next >= 0.42) {
-        triggerExit('enter');
-      } else {
-        scheduleRelax();
-      }
-    };
+  // Stage 3: Final Brand Lockup (72% -> 100%)
+  const lockupOpacity = useTransform(progress, [0.73, 0.83, 1], [0, 1, 1]);
+  const lockupY = useTransform(progress, [0.73, 0.85], [20, 0]);
+  const hairlineScaleX = useTransform(progress, [0.79, 0.93], [0, 1]);
+  const enterOpacity = useTransform(progress, [0.85, 0.95], [0, 1]);
+  const enterY = useTransform(progress, [0.85, 0.95], [10, 0]);
 
-    const handleTouchStart = (e) => {
-      if (exitingRef.current || !e.touches?.[0]) return;
-      touchStartYRef.current = e.touches[0].clientY;
-    };
-
-    const handleTouchMove = (e) => {
-      if (exitingRef.current || touchStartYRef.current === null || !e.touches?.[0]) return;
-      const dy = touchStartYRef.current - e.touches[0].clientY;
-      if (dy <= 6) return;
-      e.preventDefault();
-
-      if (reducedMotion) {
-        triggerExit('enter');
-        return;
-      }
-
-      const next = Math.min(1, dy / 170);
-      applyScrollVisual(next);
-      if (next >= 0.4) {
-        triggerExit('enter');
-      }
-    };
-
-    const handleTouchEnd = () => {
-      touchStartYRef.current = null;
-      if (!exitingRef.current && scrollProgressRef.current > 0 && scrollProgressRef.current < 0.4) {
-        const proxy = { p: scrollProgressRef.current };
-        relaxTweenRef.current = gsap.to(proxy, {
-          p: 0,
-          duration: 0.32,
-          ease: 'power3.out',
-          onUpdate: () => applyScrollVisual(proxy.p),
-        });
-      }
-    };
-
-    const handleKeyDown = (e) => {
-      if (exitingRef.current) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        triggerExit('skip');
-      } else if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        e.preventDefault();
-        triggerExit('enter');
-      } else if (e.key === ' ' && e.target === document.body) {
-        e.preventDefault();
-        triggerExit('enter');
-      }
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    window.addEventListener('touchstart', handleTouchStart, { passive: true });
-    window.addEventListener('touchmove', handleTouchMove, { passive: false });
-    window.addEventListener('touchend', handleTouchEnd, { passive: true });
-    window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      if (relaxTimer) clearTimeout(relaxTimer);
-      if (relaxTweenRef.current) relaxTweenRef.current.kill();
-      window.removeEventListener('wheel', handleWheel);
-      window.removeEventListener('touchstart', handleTouchStart);
-      window.removeEventListener('touchmove', handleTouchMove);
-      window.removeEventListener('touchend', handleTouchEnd);
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [reducedMotion, triggerExit]);
+  // Upward exit glide past 100% into live LandingPage
+  const curtainY = useTransform(exitProgress, [0, 1], ['0vh', '-100vh']);
 
   return (
-    <section
-      ref={stageRef}
-      aria-label="Upward Brand Introduction"
-      className="upward-intro-stage fixed inset-0 z-[9999] flex flex-col justify-between overflow-hidden"
+    <motion.div
+      style={{ y: manualExiting ? undefined : curtainY }}
+      animate={manualExiting ? { y: '-100vh', opacity: 0 } : undefined}
+      transition={manualExiting ? { duration: 0.48, ease: [0.22, 1, 0.36, 1] } : undefined}
+      onAnimationComplete={() => {
+        if (manualExiting) onComplete?.(true);
+      }}
+      className="fixed inset-0 z-50 h-screen w-full overflow-hidden bg-[#ECEEEF] pointer-events-none select-none"
     >
-      {/* Full-Stage Three.js PBR 3D Sculpture Canvas */}
-      <IntroSculpture ref={sculptureRef} reducedMotion={reducedMotion} />
+      {/* Razor-thin cobalt scroll progress bar */}
+      <motion.div
+        style={{ scaleX: progressBarScaleX, transformOrigin: '0% 50%' }}
+        className="absolute top-0 left-0 right-0 h-[2px] bg-[#1D4ED8] z-50"
+      />
 
-      {/* Top Brand Header + Skip Intro */}
-      <header className="w-full max-w-[1360px] mx-auto px-5 sm:px-8 pt-5 sm:pt-7 flex items-center justify-between gap-4 shrink-0 relative z-20">
-        <div ref={logoGroupRef} className="inline-flex items-center gap-3 select-none">
-          <svg
-            width="34"
-            height="34"
-            viewBox="0 0 32 32"
-            fill="none"
-            xmlns="http://www.w3.org/2000/svg"
+      {/* Fixed Top-Right Skip Intro Button */}
+      <button
+        type="button"
+        onClick={triggerManualExit}
+        className="pointer-events-auto fixed top-5 right-5 sm:top-6 sm:right-8 z-50 group inline-flex items-center gap-1.5 rounded-full bg-white/88 backdrop-blur-md border border-[rgba(15,23,42,0.14)] px-4 py-2 text-xs font-semibold text-[#0F172A] shadow-xs hover:border-[#1D4ED8] hover:text-[#1D4ED8] transition-all cursor-pointer"
+      >
+        <span>Skip Intro</span>
+        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-[3px]" />
+      </button>
+
+      {/* Scroll-Scrubbed Centered Studio Video Stage */}
+      <motion.div
+        style={{ y: videoShiftY }}
+        className="absolute inset-0 flex items-center justify-center px-2 sm:px-6 pt-12 pb-20 md:pt-0 md:pb-0"
+      >
+        <div className="relative w-full h-full max-w-[1160px] max-h-[82vh] flex items-center justify-center">
+          <video
+            ref={videoRef}
+            src="/bdfintro.mp4"
+            muted
+            playsInline
+            preload="auto"
+            className="w-full h-full object-cover md:object-contain"
+          />
+          {/* Soft radial studio vignette blending seamlessly into #ECEEEF */}
+          <div
             aria-hidden="true"
-            className="shrink-0"
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background:
+                'radial-gradient(ellipse 84% 84% at 50% 48%, rgba(236, 238, 239, 0) 56%, rgba(236, 238, 239, 0.92) 92%, #ECEEEF 100%)',
+            }}
+          />
+        </div>
+      </motion.div>
+
+      {/* BEAT 1 (0% – 24%): TOP-LEFT on desktop, centered above frame on mobile */}
+      <motion.div
+        style={{ opacity: beat1Opacity, y: beat1Y }}
+        className="absolute top-16 left-5 right-5 text-center md:text-left md:right-auto md:top-16 md:left-14 lg:left-20 max-w-md z-20"
+      >
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1D4ED8]">
+          Step 01
+        </p>
+        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] mt-1.5 leading-[1.08]">
+          Every lesson builds
+        </h2>
+      </motion.div>
+
+      {/* BEAT 2 (24% – 48%): TOP-LEFT on desktop, centered above frame on mobile */}
+      <motion.div
+        style={{ opacity: beat2Opacity, y: beat2Y }}
+        className="absolute top-16 left-5 right-5 text-center md:text-left md:right-auto md:top-16 md:left-14 lg:left-20 max-w-md z-20"
+      >
+        <p className="text-[11px] font-bold tracking-[0.2em] uppercase text-[#1D4ED8]">
+          Step 02
+        </p>
+        <h2 className="font-display text-2xl sm:text-4xl font-bold tracking-[-0.03em] text-[#0F172A] mt-1.5 leading-[1.08]">
+          Every challenge sharpens
+        </h2>
+      </motion.div>
+
+      {/* STAGE 3 (72% – 100%): Final Brand Lockup directly beneath centered Upward badge */}
+      <motion.div
+        style={{ opacity: lockupOpacity, y: lockupY }}
+        className="absolute inset-x-0 bottom-8 sm:bottom-11 md:bottom-12 flex flex-col items-center text-center px-6 z-20"
+      >
+        <h1 className="font-display text-3xl sm:text-5xl font-bold tracking-[-0.035em] text-[#0F172A] leading-none">
+          Upward
+        </h1>
+        <p
+          className="text-xs sm:text-sm font-medium tracking-[0.14em] uppercase text-[#475569] mt-2"
+          style={{ fontFamily: "'Inter', 'Plus Jakarta Sans', system-ui, sans-serif" }}
+        >
+          Learning Management System
+        </p>
+
+        {/* Razor-thin cobalt hairline sweep */}
+        <motion.div
+          style={{ scaleX: hairlineScaleX, transformOrigin: '50% 50%' }}
+          className="mt-4 w-48 sm:w-56 h-[1.5px] bg-gradient-to-r from-transparent via-[#1D4ED8] to-transparent"
+        />
+
+        {/* Enter Workspace CTA */}
+        <motion.div style={{ opacity: enterOpacity, y: enterY }} className="mt-5">
+          <button
+            type="button"
+            onClick={triggerManualExit}
+            className="pointer-events-auto group ui-btn-primary px-6 py-2.5 text-xs sm:text-sm font-semibold inline-flex items-center gap-2 cursor-pointer"
           >
-            <rect
-              className="upward-logo-box"
-              x="1"
-              y="1"
-              width="30"
-              height="30"
-              rx="9"
-              fill="#0B0F19"
-            />
-            <rect
-              x="1.5"
-              y="1.5"
-              width="29"
-              height="29"
-              rx="8.5"
-              stroke="rgba(255,255,255,0.18)"
-              strokeWidth="1"
-            />
-            <path
-              className="upward-logo-stroke"
-              d="M8.5 22.5V16.5C8.5 15.3954 9.39543 14.5 10.5 14.5H13.5"
-              stroke="#60A5FA"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path
-              className="upward-logo-stroke"
-              d="M13.5 22.5V12.5C13.5 11.3954 14.3954 10.5 15.5 10.5H18.5"
-              stroke="#FFFFFF"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-            <path
-              className="upward-logo-stroke"
-              d="M18.5 22.5V8.5C18.5 7.67157 19.1716 7 20 7H22C22.8284 7 23.5 7.67157 23.5 8.5V22.5"
-              stroke="#FFFFFF"
-              strokeWidth="2.1"
-              strokeLinecap="round"
-            />
-          </svg>
+            <span>Enter Workspace</span>
+            <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-[4px]" />
+          </button>
+        </motion.div>
+      </motion.div>
 
-          <div className="overflow-hidden">
-            <div className="upward-logo-wordmark leading-none">
-              <span className="font-display text-[17px] font-bold tracking-tight text-[var(--ui-ink)] block">
-                Upward
-              </span>
-              <span className="block text-[9.5px] font-semibold tracking-[0.06em] text-[var(--ui-muted)] mt-0.5">
-                Learning Management System
-              </span>
-            </div>
-          </div>
+      {/* Bottom-Center "Scroll to climb" Pill Cue */}
+      <motion.div
+        style={{ opacity: scrollCueOpacity, y: scrollCueY }}
+        className="absolute bottom-7 inset-x-0 flex justify-center z-20"
+      >
+        <div className="inline-flex items-center gap-2 rounded-full bg-white/88 backdrop-blur-md border border-[rgba(15,23,42,0.1)] px-4 py-2 text-xs font-semibold text-[#0F172A] shadow-xs">
+          <span>Scroll to climb</span>
+          <motion.span
+            animate={{ y: [0, 3, 0] }}
+            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
+            className="inline-flex text-[#1D4ED8]"
+          >
+            <ArrowDown className="w-3.5 h-3.5" />
+          </motion.span>
         </div>
-
-        <button
-          type="button"
-          onClick={() => triggerExit('skip')}
-          aria-label="Skip brand introduction and enter Upward"
-          className="group inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[var(--ui-line)] text-[11px] font-bold tracking-[0.12em] uppercase text-[var(--ui-ink-soft)] hover:text-[var(--ui-ink)] hover:border-[var(--ui-line-strong)] transition-all cursor-pointer"
-        >
-          <span>Skip Intro</span>
-          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-        </button>
-      </header>
-
-      {/* Editorial Foreground (Leaves center-right 3D studio stage completely open on desktop, upper half open on mobile) */}
-      <div className="flex-1 w-full max-w-[1360px] mx-auto px-5 sm:px-8 flex flex-col justify-end pb-4 sm:pb-8 relative z-20 pointer-events-none min-h-0">
-        <div
-          ref={copyGroupRef}
-          className="w-full max-w-[540px] mx-auto lg:mx-0 text-center lg:text-left pointer-events-auto"
-        >
-          <div className="inline-flex items-center gap-2.5 mb-3 sm:mb-4">
-            <span className="upward-intro-kicker-line w-7 h-[1.5px] bg-[var(--ui-accent)] origin-left" />
-            <span className="upward-intro-kicker-text font-mono-num text-[10.5px] sm:text-[11px] font-semibold tracking-[0.22em] uppercase text-[var(--ui-accent)]">
-              The Art of Progress
-            </span>
-          </div>
-
-          <h1 className="font-display text-[clamp(36px,5.4vw,72px)] font-bold text-[var(--ui-ink)] leading-[0.95] tracking-[-0.042em] select-none">
-            <span className="block overflow-hidden pb-1">
-              <span className="upward-hero-line block">Great things</span>
-            </span>
-            <span className="block overflow-hidden pb-1.5">
-              <span className="upward-hero-line inline-block">
-                grow{' '}
-                <span className="relative inline-block text-[var(--ui-accent)]">
-                  upward.
-                  <span className="upward-hero-underline absolute left-0 right-0 -bottom-0.5 h-[3px] rounded-full bg-[var(--ui-accent)] origin-left" />
-                </span>
-              </span>
-            </span>
-          </h1>
-
-          <p className="upward-intro-support text-sm sm:text-[16px] text-[var(--ui-ink-soft)] max-w-[400px] mx-auto lg:mx-0 mt-3.5 sm:mt-4 leading-relaxed">
-            Every lesson. Every challenge. Every milestone.
-          </p>
-
-          <div className="upward-intro-cta-wrap mt-5 sm:mt-6 flex justify-center lg:justify-start">
-            <button
-              type="button"
-              onClick={() => triggerExit('enter')}
-              className="group upward-intro-cta px-7 py-3.5 text-sm font-semibold inline-flex items-center gap-3 cursor-pointer"
-            >
-              <span>Experience Upward</span>
-              <ArrowRight className="w-4 h-4 text-[#60A5FA] transition-transform duration-200 group-hover:translate-x-1" />
-            </button>
-          </div>
-        </div>
-      </div>
-
-      {/* Bottom Scroll Cue */}
-      <footer className="w-full pb-4 sm:pb-6 pt-1 flex flex-col items-center justify-center shrink-0 relative z-20">
-        <button
-          ref={scrollCueRef}
-          type="button"
-          onClick={() => triggerExit('enter')}
-          aria-label="Scroll or click to enter Upward"
-          className="group inline-flex flex-col items-center gap-1.5 text-[10px] font-mono-num font-semibold tracking-[0.22em] uppercase text-[var(--ui-muted)] hover:text-[var(--ui-ink)] transition-colors cursor-pointer"
-        >
-          <span>Scroll to enter</span>
-          <span className="w-[18px] h-[28px] rounded-full border border-[var(--ui-line-strong)] flex justify-center pt-1.5 bg-white/75 backdrop-blur-xs">
-            <span className="upward-intro-scroll-dot w-1 h-1.5 rounded-full bg-[var(--ui-accent)]" />
-          </span>
-        </button>
-      </footer>
-    </section>
+      </motion.div>
+    </motion.div>
   );
 }
